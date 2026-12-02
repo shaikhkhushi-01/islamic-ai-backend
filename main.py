@@ -31,6 +31,8 @@ app.add_middleware(
 
         # Add your real frontend URL here after deployment
         "https://islamic-ai-frontend.vercel.app",
+        # Temporary preview origin used to verify the restored login page
+        "https://islamic-ai-frontend-6idy85miw-shaikhkhushi-01s-projects.vercel.app",
     ],
 
     allow_credentials=True,
