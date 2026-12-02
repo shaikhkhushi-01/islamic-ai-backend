@@ -2,7 +2,7 @@
 
 A full-stack Islamic question-answering application combining Quran and Hadith retrieval, a lightweight knowledge-base retrieval pipeline, and Groq-hosted language-model responses.
 
-> **Implementation note:** This README describes the current code. The knowledge RAG path uses lexical overlap and fuzzy matching; it is not an embedding/vector-database implementation. The confidence-style UI score is heuristic, not a calibrated probability.
+> **Implementation note:** The knowledge RAG path uses lexical overlap and fuzzy matching; it is not an embedding/vector-database implementation. The confidence-style UI score is heuristic, not a calibrated probability.
 
 ## At a glance
 
@@ -45,6 +45,7 @@ See [Architecture](docs/ARCHITECTURE.md) for the detailed flow.
 ├── routes/                 # HTTP endpoints
 ├── services/               # Business logic and integrations
 ├── models/                 # Pydantic request/response models
+├── tests/                  # Deterministic unit tests
 └── docs/                   # Architecture, API, setup, limitations
 ```
 
@@ -71,9 +72,13 @@ SECRET_KEY=replace-with-a-long-random-secret
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=60
 GROQ_API_KEY=your-groq-api-key
+# Optional initial-admin bootstrap; only used if the account does not exist.
+ADMIN_EMAIL=
+ADMIN_USERNAME=
+ADMIN_PASSWORD=
 ```
 
-Production secrets belong in Render environment settings, not source control.
+Production secrets belong in Render environment settings, not source control. Existing admin credentials are not reset during startup.
 
 ### 3. Start the API
 
@@ -83,6 +88,14 @@ uvicorn main:app --reload
 
 - Health: `http://127.0.0.1:8000/health`
 - Interactive API documentation: `http://127.0.0.1:8000/docs`
+
+### 4. Run deterministic unit tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Tests use temporary SQLite databases. They do not modify the deployed database or call the Groq API.
 
 The frontend is static HTML/CSS/JavaScript. Serve its directory with a static server and configure its API base URL for your local backend when developing locally.
 

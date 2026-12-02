@@ -1,5 +1,13 @@
 # Security, limitations and evaluation
 
+## Startup and admin-account safety
+
+- The application must not overwrite an existing administrator's password on every startup.
+- On a fresh database, an initial admin can be created by explicitly setting `ADMIN_EMAIL`, `ADMIN_USERNAME`, and `ADMIN_PASSWORD` in the deployment environment.
+- If those optional variables are absent, startup seeds the starter knowledge base but does not create a default admin account.
+- Existing admin records are left unchanged. To rotate an administrator password, use a deliberate account-management procedure rather than relying on application startup.
+- Never commit real values for these variables.
+
 ## Security review notes
 
 - Keep `.env`, API keys, JWT secrets, database files and deployment credentials out of Git.
@@ -21,6 +29,16 @@
 5. **Safety validation:** current rule-based checks are limited heuristics, not a comprehensive hallucination detector or religious ruling validator.
 6. **Evaluation evidence:** do not claim accuracy, faithfulness, citation precision, hallucination rate, multilingual quality or latency improvements without a reproducible test protocol and recorded results.
 7. **Domain caution:** Islamic answers can differ by scholarly tradition and context. The assistant is an educational aid, not a replacement for qualified scholars.
+
+## Automated regression tests
+
+Run the deterministic unit tests with:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+The current suite covers startup admin-account preservation and selected lexical retrieval behaviour. It does not replace API integration tests, live provider tests, scholarly citation review, or an end-to-end production smoke test.
 
 ## Recommended evaluation plan
 
@@ -47,12 +65,3 @@ Measure separately:
 - Operations: latency percentiles, error rate and external API failure rate.
 
 Report dataset size, sampling method, language coverage, reviewer qualifications, model/version, date, and scoring rubric alongside every result. Keep a held-out test set to reduce tuning leakage.
-
-## Roadmap (proposed, not implemented)
-
-- Replace fixed character slicing with paragraph-aware chunking and metadata-preserving retrieval.
-- Evaluate embedding-based retrieval against the lexical baseline before adopting it.
-- Add explicit citation provenance and authoritative corpus verification.
-- Build automated unit/integration tests with mocked external APIs.
-- Add structured logs, request IDs, rate limits and monitoring.
-- Add human review and abstention workflows for high-risk or disputed questions.
