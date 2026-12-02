@@ -63,11 +63,7 @@ Prayer is not a burden — it is spiritual oxygen.
             ("haram", "❌ Haram means forbidden.", "knowledge"),
             ("qiyamah", "⏳ Qiyamah is the Day of Judgment.", "knowledge"),
             ("music", "🎵 Some scholars consider music haram, others allow soft nasheeds without instruments. Avoid anything that leads to sin.", "guidance"),
-            ("stress", "🧠 When stressed, remember Allah, pray 2 rakah, and make dua. Allah says 'Verily in remembrance of Allah do hearts find rest.'", "guidance",
-             """🧠 WHEN FEELING STRESSED
-
-Remember Allah, make dua, and seek support from trusted people.
-"""),
+            ("stress", "🧠 When stressed, remember Allah, pray 2 rakah, and make dua. Allah says 'Verily in remembrance of Allah do hearts find rest.'", "guidance"),
             ("depression", "💙 Islam encourages seeking help and making dua.", "guidance",
              """💙 FEELING DEPRESSED IN ISLAM
 
