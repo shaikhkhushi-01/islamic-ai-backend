@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f3d3e">
+  <title>Welcome | Islamic AI Assistant</title>
+  <style>
+    :root{--green:#0f3d3e;--green2:#14595a;--gold:#c9a227;--ink:#1f2937;--muted:#667575;--line:#dfe8e6;--paper:#fff;--wash:#f2f7f5}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;font-family:Inter,"Segoe UI",Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,rgba(7,35,36,.96),rgba(15,61,62,.88)),url("https://images.unsplash.com/photo-1564769625905-50e93615e769?q=80&w=1800&auto=format&fit=crop") center/cover fixed;display:grid;place-items:center;padding:24px}
+    .layout{width:min(100%,980px);min-height:610px;display:grid;grid-template-columns:1fr 1fr;background:var(--paper);border-radius:28px;overflow:hidden;box-shadow:0 28px 80px rgba(0,0,0,.28)}
+    .intro{padding:54px 48px;background:linear-gradient(160deg,#0f3d3e,#092c2d);color:#fff;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+    .intro:after{content:"";position:absolute;width:360px;height:360px;border:1px solid rgba(201,162,39,.25);border-radius:50%;right:-190px;bottom:-130px;box-shadow:0 0 0 35px rgba(201,162,39,.04),0 0 0 75px rgba(201,162,39,.03)}
+    .brand{display:flex;align-items:center;gap:13px;position:relative;z-index:1}
+    .brand-icon{width:48px;height:48px;border-radius:15px;display:grid;place-items:center;background:rgba(255,255,255,.12);font-size:25px;border:1px solid rgba(255,255,255,.15)}
+    .brand strong{display:block;font-size:17px;letter-spacing:.2px}.brand span{display:block;color:#c4d7d3;font-size:12px;margin-top:3px}
+    .intro-copy{position:relative;z-index:1;margin:55px 0}
+    .eyebrow{color:#e2c56c;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+    .intro h1{font-size:clamp(32px,4vw,46px);line-height:1.12;margin:15px 0 18px;letter-spacing:-1.2px}
+    .intro p{color:#d2e0dd;line-height:1.75;font-size:15px;max-width:390px;margin:0}
+    .promise{display:flex;gap:12px;align-items:center;color:#d2e0dd;font-size:12px;position:relative;z-index:1}
+    .promise b{color:#e2c56c}
+    .panel{padding:55px 52px;display:flex;flex-direction:column;justify-content:center}
+    .mobile-brand{display:none}
+    .panel h2{font-size:28px;margin:0 0 8px;color:var(--green)}
+    .sub{color:var(--muted);font-size:14px;margin:0 0 27px;line-height:1.6}
+    .tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--wash);padding:5px;border-radius:12px;margin-bottom:25px}
+    .tab{border:0;border-radius:9px;padding:11px;background:transparent;color:#647575;font-weight:700;cursor:pointer}
+    .tab.active{background:#fff;color:var(--green);box-shadow:0 2px 9px rgba(0,0,0,.08)}
+    .field{margin:0 0 16px}
+    label{display:block;font-size:12px;font-weight:700;color:#354a49;margin-bottom:7px}
+    input{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font:inherit;font-size:14px;outline:none;transition:.2s;background:#fff}
+    input:focus{border-color:var(--green2);box-shadow:0 0 0 3px rgba(20,89,90,.1)}
+    .password-wrap{position:relative}.password-wrap input{padding-right:68px}
+    .toggle{position:absolute;right:10px;top:9px;border:0;background:transparent;color:var(--green2);font-size:12px;font-weight:700;cursor:pointer;padding:6px}
+    .submit{width:100%;height:49px;border:0;border-radius:11px;background:var(--green);color:#fff;font-weight:800;font-size:14px;cursor:pointer;margin-top:7px;box-shadow:0 8px 18px rgba(15,61,62,.17);transition:transform .15s,background .15s}
+    .submit:hover{background:var(--green2);transform:translateY(-1px)}.submit:disabled{opacity:.65;cursor:wait;transform:none}
+    .status{display:none;margin-top:15px;padding:12px 13px;border-radius:10px;font-size:13px;line-height:1.5}.status.show{display:block}.status.error{background:#fff0f0;color:#a12c36}.status.success{background:#eef9f1;color:#21683a}
+    .foot{margin-top:24px;text-align:center;color:#899492;font-size:11px;line-height:1.6}
+    .hidden{display:none}
+    @media(max-width:720px){body{padding:14px}.layout{grid-template-columns:1fr;min-height:auto;max-width:480px;border-radius:22px}.intro{display:none}.panel{padding:35px 26px 30px}.mobile-brand{display:flex;align-items:center;gap:10px;margin-bottom:28px;color:var(--green)}.mobile-brand .brand-icon{background:var(--green);color:#fff}.mobile-brand strong{font-size:14px}.mobile-brand span{display:block;color:var(--muted);font-size:11px;margin-top:2px}.panel h2{font-size:25px}}
+  </style>
+</head>
+<body>
+  <main class="layout">
+    <section class="intro">
+      <div class="brand"><div class="brand-icon">🕌</div><div><strong>Islamic AI Assistant</strong><span>Knowledge • Reflection • Guidance</span></div></div>
+      <div class="intro-copy">
+        <div class="eyebrow">A thoughtful space to learn</div>
+        <h1>Explore Islamic knowledge with clarity.</h1>
+        <p>Ask questions, explore answers grounded in available Islamic sources, and continue your learning in a calm, focused space.</p>
+      </div>
+      <div class="promise"><b>✦</b> Respectful learning. Clear references. Thoughtful conversations.</div>
+    </section>
+    <section class="panel">
+      <div class="mobile-brand"><div class="brand-icon">🕌</div><div><strong>Islamic AI Assistant</strong><span>Knowledge • Reflection • Guidance</span></div></div>
+      <h2 id="heading">Welcome back</h2>
+      <p class="sub" id="subtitle">Sign in to continue your conversation.</p>
+      <div class="tabs" role="tablist" aria-label="Account access">
+        <button class="tab active" id="loginTab" type="button" onclick="setMode('login')">Sign in</button>
+        <button class="tab" id="registerTab" type="button" onclick="setMode('register')">Create account</button>
+      </div>
+      <form id="authForm" novalidate>
+        <div class="field hidden" id="nameField">
+          <label for="username">Your name</label>
+          <input id="username" name="username" type="text" autocomplete="name" maxlength="80" placeholder="Enter your name">
+        </div>
+        <div class="field">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="password-wrap"><input id="password" name="password" type="password" autocomplete="current-password" required minlength="8" placeholder="Enter your password"><button class="toggle" type="button" onclick="togglePassword()">Show</button></div>
+        </div>
+        <button class="submit" id="submitButton" type="submit">Sign in securely</button>
+      </form>
+      <div class="status" id="status" role="status" aria-live="polite"></div>
+      <div class="foot">Your account is used to protect your chat history.<br>For administrative access, use the separate admin dashboard.</div>
+    </section>
+  </main>
+<script>
+const API_URL = "https://islamic-ai-backend-b4z6.onrender.com";
+let mode = "login";
+const form = document.getElementById("authForm");
+const statusBox = document.getElementById("status");
+const submitButton = document.getElementById("submitButton");
+if (localStorage.getItem("token")) window.location.replace("index.html");
+function setMode(nextMode) {
+  mode = nextMode;
+  const registering = mode === "register";
+  document.getElementById("loginTab").classList.toggle("active", !registering);
+  document.getElementById("registerTab").classList.toggle("active", registering);
+  document.getElementById("nameField").classList.toggle("hidden", !registering);
+  document.getElementById("username").required = registering;
+  document.getElementById("password").autocomplete = registering ? "new-password" : "current-password";
+  document.getElementById("heading").textContent = registering ? "Create your account" : "Welcome back";
+  document.getElementById("subtitle").textContent = registering ? "Join the learning space in a few simple steps." : "Sign in to continue your conversation.";
+  submitButton.textContent = registering ? "Create account" : "Sign in securely";
+  hideStatus();
+}
+function togglePassword() {
+  const field = document.getElementById("password");
+  const button = document.querySelector(".toggle");
+  field.type = field.type === "password" ? "text" : "password";
+  button.textContent = field.type === "password" ? "Show" : "Hide";
+}
+function showStatus(message, kind) {
+  statusBox.textContent = message;
+  statusBox.className = "status show " + kind;
+}
+function hideStatus() { statusBox.textContent = ""; statusBox.className = "status"; }
+async function readError(response) {
+  try { const data = await response.json(); return data.detail || data.message || "Something went wrong. Please try again."; }
+  catch { return "Unable to connect right now. Please try again in a moment."; }
+}
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  hideStatus();
+  const email = document.getElementById("email").value.trim().toLowerCase();
+  const password = document.getElementById("password").value;
+  const username = document.getElementById("username").value.trim();
+  if (!email || !password || (mode === "register" && !username)) {
+    showStatus("Please complete all required fields.", "error"); return;
+  }
+  if (password.length < 8) {
+    showStatus("Please use a password with at least 8 characters.", "error"); return;
+  }
+  submitButton.disabled = true;
+  submitButton.textContent = mode === "register" ? "Creating account…" : "Signing in…";
+  try {
+    if (mode === "register") {
+      const registerResponse = await fetch(API_URL + "/register", {
+        method: "POST", headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({username, email, password})
+      });
+      if (!registerResponse.ok) throw new Error(await readError(registerResponse));
+      showStatus("Account created. Signing you in…", "success");
+    }
+    const body = new URLSearchParams();
+    body.set("username", email);
+    body.set("password", password);
+    const loginResponse = await fetch(API_URL + "/login", {
+      method: "POST", headers: {"Content-Type":"application/x-www-form-urlencoded"},
+      body
+    });
+    if (!loginResponse.ok) throw new Error(await readError(loginResponse));
+    const data = await loginResponse.json();
+    if (!data.access_token) throw new Error("The server did not return a sign-in token.");
+    localStorage.setItem("token", data.access_token);
+    window.location.replace("index.html");
+  } catch (error) {
+    showStatus(error.message || "Unable to sign in. Please try again.", "error");
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = mode === "register" ? "Create account" : "Sign in securely";
+  }
+});
+</script>
+</body>
+</html>
