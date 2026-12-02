@@ -24,7 +24,12 @@ SECRET_KEY=<long-random-secret>
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=60
 GROQ_API_KEY=<groq-api-key>
+ADMIN_EMAIL=<optional-initial-admin-email>
+ADMIN_USERNAME=<optional-initial-admin-username>
+ADMIN_PASSWORD=<optional-strong-initial-admin-password>
 ```
+
+The three admin variables are optional and are used only when creating an admin in a fresh database. Startup does not reset an existing admin password.
 
 Start the backend:
 
@@ -33,6 +38,14 @@ uvicorn main:app --reload
 ```
 
 Open `http://127.0.0.1:8000/docs` for interactive API documentation and `http://127.0.0.1:8000/health` for a health check.
+
+## Run automated tests
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+Tests use temporary SQLite databases and do not connect to or modify the production database.
 
 ## Where to make a change
 
