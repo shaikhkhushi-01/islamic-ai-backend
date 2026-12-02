@@ -1,3 +1,4 @@
+import os
 import sqlite3
 
 from database import DB_PATH, hash_password
@@ -183,61 +184,34 @@ Even Prophet Muhammad ﷺ faced sadness (Year of Sorrow).
             )
 
     # =========================================================
-    # CREATE / UPDATE DEFAULT ADMIN
+    # OPTIONAL ADMIN BOOTSTRAP
     # =========================================================
+    # Never ship a predictable default password or reset an existing
+    # administrator's password during application startup.
+    admin_email = os.getenv("ADMIN_EMAIL", "").strip().lower()
+    admin_username = os.getenv("ADMIN_USERNAME", "").strip()
+    admin_password = os.getenv("ADMIN_PASSWORD", "")
 
-    admin_email = "admin@gmail.com"
-    admin_username = "admin"
-    admin_password = "12345678"
-
-    hashed_password = hash_password(admin_password)
-
-    cursor.execute(
-        "SELECT id FROM users WHERE email=?",
-        (admin_email,)
-    )
-
-    existing_admin = cursor.fetchone()
-
-    if existing_admin:
-
+    if admin_email and admin_username and admin_password:
         cursor.execute(
-            """
-            UPDATE users
-            SET
-                username = ?,
-                password = ?,
-                role = ?
-            WHERE email = ?
-            """,
-            (
-                admin_username,
-                hashed_password,
-                "admin",
-                admin_email
-            )
+            "SELECT id FROM users WHERE email=?",
+            (admin_email,)
         )
+        existing_admin = cursor.fetchone()
 
-    else:
-
-        cursor.execute(
-            """
-            INSERT INTO users
-            (
-                username,
-                email,
-                password,
-                role
+        if not existing_admin:
+            cursor.execute(
+                """
+                INSERT INTO users (username, email, password, role)
+                VALUES (?, ?, ?, ?)
+                """,
+                (
+                    admin_username,
+                    admin_email,
+                    hash_password(admin_password),
+                    "admin"
+                )
             )
-            VALUES (?, ?, ?, ?)
-            """,
-            (
-                admin_username,
-                admin_email,
-                hashed_password,
-                "admin"
-            )
-        )
 
     # =========================================================
     # SAVE
