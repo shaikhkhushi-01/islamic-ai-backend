@@ -5,72 +5,45 @@ from auth import create_access_token
 
 
 def register_user(user):
-
-    conn = sqlite3.connect(DB_PATH)
-    cursor = conn.cursor()
-
-    email = user.email.lower().strip()
+    email = user.email.strip().lower()
     username = user.username.strip()
-
-    cursor.execute(
-        "SELECT id FROM users WHERE email=?",
-        (email,)
-    )
-
-    if cursor.fetchone():
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        cursor = conn.cursor()
+        cursor.execute("SELECT id FROM users WHERE email=?", (email,))
+        if cursor.fetchone():
+            return None
+        hashed = hash_password(user.password)
+        try:
+            cursor.execute(
+                "INSERT INTO users(username,email,password) VALUES(?,?,?)",
+                (username, email, hashed),
+            )
+            conn.commit()
+        except sqlite3.IntegrityError:
+            # Also handles duplicate usernames and concurrent duplicate emails.
+            conn.rollback()
+            return None
+        return True
+    finally:
         conn.close()
-        return None
-
-    hashed = hash_password(user.password)
-
-    cursor.execute(
-        """
-        INSERT INTO users(username,email,password)
-        VALUES(?,?,?)
-        """,
-        (
-            username,
-            email,
-            hashed
-        )
-    )
-
-    conn.commit()
-    conn.close()
-
-    return True
 
 
 def login_user(email, password):
-
     conn = sqlite3.connect(DB_PATH)
-    cursor = conn.cursor()
-
-    cursor.execute(
-        """
-        SELECT id,password
-        FROM users
-        WHERE email=?
-        """,
-        (
-            email.lower().strip(),
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            "SELECT id,password FROM users WHERE email=?",
+            (email.strip().lower(),),
         )
-    )
-
-    row = cursor.fetchone()
-
-    conn.close()
+        row = cursor.fetchone()
+    finally:
+        conn.close()
 
     if row is None:
         return None
-
     user_id, hashed = row
-
     if not verify_password(password, hashed):
         return None
-
-    token = create_access_token(
-        {"sub": str(user_id)}
-    )
-
-    return token
+    return create_access_token({"sub": str(user_id)})
