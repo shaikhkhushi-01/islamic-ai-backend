@@ -12,6 +12,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES = int(
 )
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 if not SECRET_KEY:
     raise RuntimeError("SECRET_KEY is not configured")
