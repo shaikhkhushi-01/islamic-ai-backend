@@ -18,32 +18,19 @@ app = FastAPI(
 )
 
 
-# =========================
-# CORS
-# =========================
-
 app.add_middleware(
     CORSMiddleware,
-
     allow_origins=[
         "http://127.0.0.1:5500",
         "http://localhost:5500",
-
-        # Add your real frontend URL here after deployment
         "https://islamic-ai-frontend.vercel.app",
-        # Temporary preview origin used to verify the restored login page
         "https://islamic-ai-frontend-6idy85miw-shaikhkhushi-01s-projects.vercel.app",
     ],
-
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type", "Accept"],
 )
 
-
-# =========================
-# Routers
-# =========================
 
 app.include_router(chat_router)
 app.include_router(auth_router)
@@ -52,25 +39,14 @@ app.include_router(history_router)
 app.include_router(feedback_router)
 
 
-# =========================
-# Startup
-# =========================
-
 @app.on_event("startup")
 def startup():
-
     init_db()
-
     seed_data()
 
 
-# =========================
-# Root
-# =========================
-
 @app.get("/")
 def home():
-
     return {
         "status": "running",
         "project": "Islamic AI Assistant",
@@ -78,13 +54,6 @@ def home():
     }
 
 
-# =========================
-# Health Check
-# =========================
-
 @app.get("/health")
 def health():
-
-    return {
-        "status": "healthy"
-    }
+    return {"status": "healthy"}
