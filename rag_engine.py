@@ -5,7 +5,8 @@ from rapidfuzz import fuzz
 from database import DB_PATH
 
 
-# Lightweight lexical retrieval. This is not an embedding-based semantic model.
+# Lightweight lexical retrieval. This is intentionally not described as
+# embedding-based semantic retrieval.
 index = None
 texts = []
 
@@ -13,12 +14,13 @@ STOP_WORDS = {
     "a", "an", "the", "is", "are", "was", "were", "do", "does", "did",
     "what", "why", "how", "when", "where", "who", "which", "can", "could",
     "would", "should", "i", "we", "you", "me", "my", "our", "in", "on",
-    "at", "to", "of", "for", "and", "or", "about", "please", "tell", "explain"
+    "at", "to", "of", "for", "and", "or", "about", "please", "tell", "explain",
+    "ka", "ki", "ke", "hai", "hain", "mein", "se", "kya", "kyun", "kaise",
+    "ko", "aur", "jata", "jati", "jaata", "jaati"
 }
 
 
 def normalize_text(text):
-    """Normalize text for lightweight lexical matching."""
     if not text:
         return ""
     text = str(text).lower()
@@ -29,7 +31,6 @@ def normalize_text(text):
 def get_words(text):
     words = normalize_text(text).split()
     meaningful = {word for word in words if word not in STOP_WORDS and len(word) > 1}
-    # Keep short/all-stopword queries usable rather than producing an empty set.
     return meaningful or set(words)
 
 
@@ -42,18 +43,12 @@ def calculate_score(query, text):
     overlap = len(query_words.intersection(text_words))
     query_coverage = overlap / len(query_words)
     text_precision = overlap / len(text_words)
-
-    # Fuzzy score helps with spelling variation, but cannot dominate lexical evidence.
     fuzzy_score = fuzz.token_set_ratio(
         " ".join(sorted(query_words)),
         " ".join(sorted(text_words))
     ) / 100.0
 
-    score = (
-        query_coverage * 55.0
-        + text_precision * 15.0
-        + fuzzy_score * 30.0
-    )
+    score = query_coverage * 55.0 + text_precision * 15.0 + fuzzy_score * 30.0
     return round(min(score, 100.0), 2)
 
 
@@ -61,12 +56,7 @@ def build_index():
     conn = sqlite3.connect(DB_PATH)
     try:
         cursor = conn.cursor()
-        cursor.execute(
-            """
-            SELECT topic, detailed_content, content
-            FROM knowledge
-            """
-        )
+        cursor.execute("SELECT topic, detailed_content, content FROM knowledge")
         rows = cursor.fetchall()
     finally:
         conn.close()
@@ -74,13 +64,16 @@ def build_index():
     chunks = []
     chunk_size = 700
     for topic, detailed, content in rows:
-        text = detailed if detailed else content
-        if not text:
+        body = detailed if detailed else content
+        if not body:
             continue
 
-        text = str(text)
-        for start in range(0, len(text), chunk_size):
-            chunk = text[start:start + chunk_size].strip()
+        body = str(body)
+        # Include the topic in the searchable text. Previously only the body
+        # was scored, so short records could not match their own topic.
+        searchable_text = f"{topic or ''}\n{body}"
+        for start in range(0, len(searchable_text), chunk_size):
+            chunk = searchable_text[start:start + chunk_size].strip()
             if chunk:
                 chunks.append({"topic": topic, "text": chunk})
 
@@ -95,7 +88,7 @@ def initialize_rag():
 
 
 def semantic_search(query, top_k=3, min_score=28.0):
-    """Return only candidates with a minimum lexical relevance score."""
+    """Return relevant lexical/fuzzy matches above a minimum score."""
     global index, texts
     if not texts:
         initialize_rag()
@@ -110,7 +103,6 @@ def semantic_search(query, top_k=3, min_score=28.0):
 
     scored_results.sort(key=lambda pair: pair[0], reverse=True)
 
-    # Avoid returning multiple adjacent chunks from the same topic.
     results = []
     seen = set()
     for score, item in scored_results:
