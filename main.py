@@ -24,6 +24,7 @@ app.add_middleware(
         "http://127.0.0.1:5500",
         "http://localhost:5500",
         "https://islamic-ai-frontend.vercel.app",
+        "https://islamic-ai-backend-blue.vercel.app",
         "https://islamic-ai-frontend-6idy85miw-shaikhkhushi-01s-projects.vercel.app",
     ],
     allow_credentials=True,
