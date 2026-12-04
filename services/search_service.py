@@ -8,7 +8,6 @@ from services.ranking_service import rank_results
 from rag_engine import semantic_search
 from services.memory_service import (
     save_memory,
-    get_memory,
     get_related_topics,
 )
 
@@ -138,22 +137,6 @@ def search_database(user_msg, session_id):
                     "related": get_related_topics(topic)
                 }
 
-        last_topic = get_memory(session_id)
-        if last_topic:
-            cursor.execute(
-                """
-                SELECT content, detailed_content, reference
-                FROM knowledge WHERE topic=?
-                """,
-                (last_topic,)
-            )
-            row = cursor.fetchone()
-            if row:
-                content, detailed, reference = row
-                reply = detailed if detailed else content or ""
-                if reference:
-                    reply += f"\n\n📖 Reference: {reference}"
-                return {"topic": last_topic, "text": reply, "related": []}
     finally:
         conn.close()
 

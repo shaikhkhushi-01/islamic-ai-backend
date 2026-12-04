@@ -1,12 +1,10 @@
 import sqlite3
-import re
 from datetime import datetime
 
 from database import DB_PATH
 from ai_engine import ask_groq, handle_greeting
 from hadith_engine import search_hadith
 from quran_engine import search_quran
-from rag_engine import semantic_search
 from services.query_service import rewrite_query
 from services.search_service import search_database
 from services.citation_service import get_reference
@@ -40,6 +38,13 @@ def _save_history(user_id, question, answer):
         conn.close()
 
 
+def _source_fallback(context, reason):
+    clean_context = (context or "").strip()
+    if not clean_context:
+        return reason
+    return f"{reason}\n\n{clean_context[:1800]}"
+
+
 def process_chat(user_msg, current_user):
     original_question = str(user_msg or "").strip()
     if not original_question:
@@ -60,8 +65,6 @@ def process_chat(user_msg, current_user):
             "source": "Greeting Engine"
         }
 
-    # Use expanded wording for retrieval, but retain the original question
-    # for the answer prompt so English/Hinglish language is preserved.
     retrieval_query = rewrite_query(original_question)
 
     quran_results = search_quran(retrieval_query)
@@ -96,26 +99,15 @@ def process_chat(user_msg, current_user):
     session_id = str(current_user["id"])
 
     retrieval = retrieve_context(retrieval_query, session_id)
-    context = retrieval.get("context", "")
+    context = (retrieval.get("context") or "").strip()
     related = retrieval.get("related", [])
     topic = retrieval.get("topic")
 
     if not context:
-        result = search_database(retrieval_query, session_id)
-        if result:
-            context = result.get("text", "")
-            related = result.get("related", [])
-            topic = result.get("topic")
-
-    if not context:
-        semantic = semantic_search(retrieval_query)
-        if semantic:
-            context = "\n\n".join(
-                f"Topic: {item.get('topic', '')}\n{item.get('text', '')}"
-                for item in semantic if isinstance(item, dict)
-            )
-            if semantic and isinstance(semantic[0], dict):
-                topic = semantic[0].get("topic")
+        result = search_database(retrieval_query, session_id) or {}
+        context = (result.get("text") or "").strip()
+        related = result.get("related", related)
+        topic = result.get("topic", topic)
 
     if not context:
         return {
@@ -143,6 +135,7 @@ def process_chat(user_msg, current_user):
         }
 
     prompt = build_prompt(original_question, context)
+    used_fallback = False
 
     try:
         reply = ask_groq(prompt)
@@ -150,24 +143,26 @@ def process_chat(user_msg, current_user):
             raise ValueError("The language model returned an empty response.")
         reply = str(reply).strip()
     except Exception:
+        used_fallback = True
         logger.exception("AI answer generation failed; returning retrieved evidence safely.")
-        # A provider/API outage must not surface as a misleading browser network
-        # error or cause the chat request to fail. Return retrieved material only.
-        reply = (
+        reply = _source_fallback(
+            context,
             "I couldn't generate a summarized answer right now. "
-            "Here is the relevant information retrieved from the knowledge base:\n\n"
-            + context[:2500]
+            "Here is the relevant source information:"
         )
 
-    if not validate_response(reply):
-        reply = (
+    if not used_fallback and not validate_response(reply):
+        used_fallback = True
+        reply = _source_fallback(
+            context,
             "I couldn't verify the generated wording against the retrieved "
-            "Islamic evidence. Here is the source material instead:\n\n"
-            + context[:2500]
+            "Islamic evidence. Here is the source information instead:"
         )
 
     reference = get_reference(topic) if topic else ""
-    confidence = calculate_confidence(context)
+    # A retrieved excerpt is useful, but it is not equivalent to a verified
+    # generated answer. Keep its displayed confidence conservative.
+    confidence = "55%" if used_fallback else calculate_confidence(context)
 
     try:
         _save_history(current_user["id"], original_question, reply)
@@ -179,5 +174,10 @@ def process_chat(user_msg, current_user):
         "related_topics": related,
         "reference": reference,
         "confidence": confidence,
-        "source": f"Knowledge Base — {topic}" if topic else "Knowledge Base"
+        "source": (
+            f"Knowledge Base — {topic} (source excerpt)"
+            if used_fallback and topic
+            else f"Knowledge Base — {topic}" if topic
+            else "Knowledge Base"
+        )
     }

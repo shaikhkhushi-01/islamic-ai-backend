@@ -5,81 +5,64 @@ from hadith_engine import search_hadith
 
 
 def retrieve_context(user_msg, session_id):
+    """Prefer one direct knowledge-base match; use RAG only as a fallback.
 
-    context = ""
+    The previous implementation concatenated the keyword result, every RAG
+    result, Quran matches and Hadith matches. This created duplicated and
+    occasionally unrelated context for the language model.
+    """
+    result = search_database(user_msg, session_id) or {}
+    direct_text = (result.get("text") or "").strip()
 
-    related = []
+    if direct_text:
+        return {
+            "context": direct_text,
+            "related": result.get("related") or [],
+            "topic": result.get("topic"),
+        }
 
-    topic = None
+    semantic = semantic_search(user_msg, top_k=2)
+    semantic_parts = []
+    seen = set()
+    for item in semantic or []:
+        if not isinstance(item, dict):
+            continue
+        topic = item.get("topic")
+        text = (item.get("text") or "").strip()
+        key = (topic, text)
+        if not text or key in seen:
+            continue
+        seen.add(key)
+        semantic_parts.append(f"Topic: {topic or 'Islamic knowledge'}\n{text}")
 
-    # -----------------------------
-    # Keyword Search
-    # -----------------------------
-    result = search_database(
-        user_msg,
-        session_id
-    )
+    if semantic_parts:
+        first_topic = semantic[0].get("topic") if semantic and isinstance(semantic[0], dict) else None
+        return {
+            "context": "\n\n".join(semantic_parts),
+            "related": [],
+            "topic": first_topic,
+        }
 
-    if result:
+    # Quran and Hadith are last-resort context sources here. The chat service
+    # checks them directly first and returns a direct citation when matched.
+    quran = search_quran(user_msg)
+    hadith = search_hadith(user_msg)
+    source_parts = []
 
-        context += result["text"] + "\n\n"
-
-        related = result["related"]
-
-        topic = result["topic"]
-
-    # -----------------------------
-    # Semantic Search
-    # -----------------------------
-    semantic = semantic_search(user_msg)
-
-    for item in semantic:
-
-        context += (
-            f"Topic: {item['topic']}\n"
-            f"{item['text']}\n\n"
+    for verse in quran or []:
+        source_parts.append(
+            f"Quran: {verse.get('surah', '')} ({verse.get('ayah', '')})\n"
+            f"{verse.get('text', '')}"
         )
 
-    # -----------------------------
-    # Quran Search
-    # -----------------------------
-    quran = search_quran(user_msg)
-
-    if quran:
-
-        context += "\n=== Quran ===\n"
-
-        for verse in quran:
-
-            context += (
-                f"{verse['surah']} "
-                f"({verse['ayah']})\n"
-                f"{verse['text']}\n\n"
-            )
-
-    # -----------------------------
-    # Hadith Search
-    # -----------------------------
-    hadith = search_hadith(user_msg)
-
-    if hadith:
-
-        context += "\n=== Hadith ===\n"
-
-        for h in hadith:
-
-            context += (
-                f"{h['book']} "
-                f"({h['number']})\n"
-                f"{h['text']}\n\n"
-            )
+    for item in hadith or []:
+        source_parts.append(
+            f"Hadith: {item.get('book', '')} ({item.get('number', '')})\n"
+            f"{item.get('text', '')}"
+        )
 
     return {
-
-        "context": context,
-
-        "related": related,
-
-        "topic": topic
-
+        "context": "\n\n".join(part for part in source_parts if part.strip()),
+        "related": [],
+        "topic": None,
     }
