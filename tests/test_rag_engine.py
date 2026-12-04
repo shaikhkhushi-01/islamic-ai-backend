@@ -40,15 +40,16 @@ class RagEngineTests(unittest.TestCase):
         self.assertIsNone(index)
         self.assertEqual(chunks, [{"topic": "prayer", "text": "Salah is an act of worship."}])
 
-    def test_topic_ranking_does_not_promote_unrelated_topics(self):
+    def test_topic_ranking_filters_unrelated_topics_and_keeps_dict_shape(self):
         results = [
             {"topic": "prayer"},
             {"topic": "fasting"},
             {"topic": "charity"},
         ]
         ranked = rank_results("astronomy galaxies", results)
-        self.assertEqual(ranked[0][0], 0.0)
+        self.assertEqual(ranked, [])
         self.assertEqual(keyword_score("prayer", "prayer"), 100.0)
+        self.assertEqual(rank_results("prayer", results), [{"topic": "prayer"}])
 
 
 if __name__ == "__main__":
