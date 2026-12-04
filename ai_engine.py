@@ -8,8 +8,8 @@ groq_client = Groq(api_key=GROQ_API_KEY)
 # ================= EMOTION =================
 
 def detect_emotion(user_msg):
-
-    user_msg = user_msg.lower()
+    """Detect explicit emotion words, not substrings inside unrelated words."""
+    normalized = str(user_msg or "").lower()
 
     emotions = {
         "sad": ["sad", "depressed", "lonely"],
@@ -20,7 +20,7 @@ def detect_emotion(user_msg):
 
     for emotion, words in emotions.items():
         for word in words:
-            if word in user_msg:
+            if re.search(rf"\b{re.escape(word)}\b", normalized):
                 return emotion
 
     return None
@@ -29,7 +29,6 @@ def detect_emotion(user_msg):
 # ================= INTENT =================
 
 def detect_intent(text):
-
     text = text.lower()
 
     if re.search(r"\bi feel\b|\bstressed\b|\bsad\b|\bdepressed\b|\bdua\b", text):
@@ -47,16 +46,8 @@ def detect_intent(text):
 # ================= GREETINGS =================
 
 def handle_greeting(message):
-
     msg = message.lower()
-
-    greetings = [
-        "hi",
-        "hello",
-        "assalamualaikum",
-        "salam",
-        "hey"
-    ]
+    greetings = ["hi", "hello", "assalamualaikum", "salam", "hey"]
 
     if msg in greetings:
         return (
@@ -75,20 +66,10 @@ def handle_greeting(message):
 
 
 # ================= GROQ =================
-# ================= GROQ =================
 
 def ask_groq(prompt):
-
     response = groq_client.chat.completions.create(
-
         model="llama-3.3-70b-versatile",
-
-        messages=[
-            {
-                "role": "user",
-                "content": prompt
-            }
-        ]
+        messages=[{"role": "user", "content": prompt}],
     )
-
     return response.choices[0].message.content
