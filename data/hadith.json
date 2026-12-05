@@ -1,32 +1,52 @@
 [
   {
     "topic": "prayer",
-    "book": "Sahih Bukhari",
+    "book": "Sahih al-Bukhari",
     "number": "527",
-    "text": "The first thing a servant will be held accountable for on the Day of Judgment is his prayer."
+    "text": "The Prophet ﷺ identified prayer offered at its prescribed time as the deed most beloved to Allah.",
+    "reference": "Sahih al-Bukhari 527",
+    "source_url": "https://sunnah.com/bukhari:527",
+    "text_type": "paraphrase",
+    "wording_status": "Summary, not a direct quotation"
   },
   {
     "topic": "parents",
-    "book": "Sahih Bukhari",
+    "book": "Sahih al-Bukhari",
     "number": "5970",
-    "text": "Paradise lies under the feet of your mother."
+    "text": "The Prophet ﷺ described dutifulness to one's parents as one of the deeds most beloved to Allah, after prayer at its prescribed time.",
+    "reference": "Sahih al-Bukhari 5970",
+    "source_url": "https://sunnah.com/bukhari:5970",
+    "text_type": "paraphrase",
+    "wording_status": "Summary, not a direct quotation"
   },
   {
     "topic": "patience",
     "book": "Sahih Muslim",
     "number": "2999",
-    "text": "How wonderful is the affair of the believer. If something good happens he is grateful, and if hardship befalls him he is patient."
+    "text": "The Prophet ﷺ taught that a believer finds good in every situation: gratitude in times of ease and patience in hardship.",
+    "reference": "Sahih Muslim 2999",
+    "source_url": "https://sunnah.com/muslim:2999",
+    "text_type": "paraphrase",
+    "wording_status": "Summary, not a direct quotation"
   },
   {
     "topic": "kindness",
     "book": "Sahih Muslim",
     "number": "2593",
-    "text": "Allah is Kind and loves kindness."
+    "text": "The Prophet ﷺ taught that Allah loves gentleness and grants through gentleness what is not granted through harshness.",
+    "reference": "Sahih Muslim 2593",
+    "source_url": "https://sunnah.com/muslim:2593",
+    "text_type": "paraphrase",
+    "wording_status": "Summary, not a direct quotation"
   },
   {
     "topic": "honesty",
-    "book": "Sahih Bukhari",
+    "book": "Sahih al-Bukhari",
     "number": "6094",
-    "text": "Truthfulness leads to righteousness, and righteousness leads to Paradise."
+    "text": "The Prophet ﷺ taught that truthfulness leads to righteousness and righteousness leads to Paradise; falsehood leads toward wickedness.",
+    "reference": "Sahih al-Bukhari 6094",
+    "source_url": "https://sunnah.com/bukhari:6094",
+    "text_type": "paraphrase",
+    "wording_status": "Summary, not a direct quotation"
   }
 ]
