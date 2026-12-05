@@ -24,7 +24,7 @@ class TextMatchingTests(unittest.TestCase):
         self.assertEqual(detect_emotion("I feel sad"), "sad")
 
     def test_unrelated_context_has_no_query_overlap(self):
-        self.assertEqual(text_score("fasting", "Hijab is modest dress in Islam."), 0)
+        self.assertEqual(text_score("fasting", "Hijab is modest dress in Islam."), 0)\n        # One incidental shared word in a two-term query must not pass a 60% threshold.\n        self.assertLess(text_score("fasting Islam", "Hijab is modest dress in Islam."), 60)
 
 
 if __name__ == "__main__":
