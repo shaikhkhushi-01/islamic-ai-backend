@@ -69,7 +69,7 @@ def semantic_search(query):
         text_relevance = text_score(query, item.get("text", ""))
         score = max(topic_relevance, text_relevance)
         # Require at least one meaningful query term to match.
-        if score >= 35:
+        if score >= 60:
             scored.append((score, item))
 
     scored.sort(key=lambda pair: pair[0], reverse=True)
