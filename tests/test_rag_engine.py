@@ -9,7 +9,7 @@ import rag_engine
 
 class RagEngineTests(unittest.TestCase):
     def test_normalize_text_removes_punctuation_and_collapses_spaces(self):
-        self.assertEqual(rag_engine.normalize_text("  Salah,   is GREAT! "), "salah is great")
+        self.assertEqual(rag_engine.normalize_for_search("  Salah,   is GREAT! "), "salah is great")
 
     def test_calculate_score_rewards_shared_query_terms(self):
         exact = rag_engine.calculate_score("why do we pray", "why do we pray in Islam")
@@ -34,7 +34,15 @@ class RagEngineTests(unittest.TestCase):
             with patch.object(rag_engine, "DB_PATH", db_path):
                 index, chunks = rag_engine.build_index()
         self.assertIsNone(index)
-        self.assertEqual(chunks, [{"topic": "prayer", "text": "Salah is an act of worship."}])
+        self.assertEqual(
+            chunks,
+            [{
+                "topic": "prayer",
+                "text": "Salah is an act of worship.",
+                "reference": "",
+                "chunk_id": "prayer:0",
+            }],
+        )
 
 
 if __name__ == "__main__":

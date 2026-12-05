@@ -1,85 +1,37 @@
 from services.search_service import search_database
 from rag_engine import semantic_search
-from quran_engine import search_quran
-from hadith_engine import search_hadith
 
 
-def retrieve_context(user_msg, session_id):
+def retrieve_context(user_msg, session_id, is_follow_up=False):
+    """Retrieve one primary topic first; use lexical RAG only when needed.
 
-    context = ""
-
-    related = []
-
-    topic = None
-
-    # -----------------------------
-    # Keyword Search
-    # -----------------------------
+    Combining an exact topic answer with unrelated top-k chunks was a source of
+    polluted answers, so the fallback is intentionally mutually exclusive.
+    """
     result = search_database(
         user_msg,
-        session_id
-    )
+        session_id,
+        allow_memory_fallback=is_follow_up,
+    ) or {}
 
-    if result:
+    context = result.get("text") or ""
+    related = result.get("related") or []
+    topic = result.get("topic")
 
-        context += result["text"] + "\n\n"
-
-        related = result["related"]
-
-        topic = result["topic"]
-
-    # -----------------------------
-    # Semantic Search
-    # -----------------------------
-    semantic = semantic_search(user_msg)
-
-    for item in semantic:
-
-        context += (
-            f"Topic: {item['topic']}\n"
-            f"{item['text']}\n\n"
-        )
-
-    # -----------------------------
-    # Quran Search
-    # -----------------------------
-    quran = search_quran(user_msg)
-
-    if quran:
-
-        context += "\n=== Quran ===\n"
-
-        for verse in quran:
-
-            context += (
-                f"{verse['surah']} "
-                f"({verse['ayah']})\n"
-                f"{verse['text']}\n\n"
-            )
-
-    # -----------------------------
-    # Hadith Search
-    # -----------------------------
-    hadith = search_hadith(user_msg)
-
-    if hadith:
-
-        context += "\n=== Hadith ===\n"
-
-        for h in hadith:
-
-            context += (
-                f"{h['book']} "
-                f"({h['number']})\n"
-                f"{h['text']}\n\n"
-            )
+    if not context:
+        matches = semantic_search(user_msg)
+        parts = []
+        for item in matches:
+            label = item.get("topic") or "Knowledge base"
+            parts.append(f"Topic: {label}\n{item.get('text', '')}")
+            if item.get("reference"):
+                parts.append(f"Reference: {item['reference']}")
+        context = "\n\n".join(parts)
+        if matches and not topic:
+            topic = matches[0].get("topic")
 
     return {
-
         "context": context,
-
         "related": related,
-
-        "topic": topic
-
+        "topic": topic,
     }
