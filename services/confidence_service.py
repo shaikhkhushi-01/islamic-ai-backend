@@ -1,20 +1,9 @@
 def calculate_confidence(context):
-
-    if not context:
-        return "25%"
-
-    length = len(context)
-
-    if length > 2000:
-        return "99%"
-
-    elif length > 1000:
-        return "95%"
-
-    elif length > 500:
-        return "90%"
-
-    elif length > 200:
-        return "80%"
-
-    return "65%"
+    """Return a conservative estimate; context length alone is not proof."""
+    if not context or len(context.strip()) < 80:
+        return "35%"
+    if len(context.strip()) < 250:
+        return "60%"
+    if len(context.strip()) < 800:
+        return "70%"
+    return "75%"
