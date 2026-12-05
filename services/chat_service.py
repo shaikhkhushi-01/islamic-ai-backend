@@ -27,6 +27,46 @@ from services.prompt_service import build_prompt
 from utils.logger import logger
 
 
+def _scripture_payload(records, kind):
+    """Build explicit, frontend-safe citation metadata for local lookup results."""
+    formatted = []
+    references = []
+    for record in records:
+        if kind == "quran":
+            label = record.get("reference") or (
+                f"Qur'an {record.get('surah_number', '')}:{record.get('ayah', '')}"
+            )
+            details = (
+                f"📖 {record.get('surah')} ({record.get('ayah')})\n"
+                f"{record.get('text')}\n"
+            )
+            wording = record.get("text_type", "excerpt_or_paraphrase")
+            attribution = record.get("translation_attribution", "Translator not recorded")
+        else:
+            label = record.get("reference") or (
+                f"{record.get('book', 'Hadith')} {record.get('number', '')}"
+            )
+            details = (
+                f"📜 {record.get('book')} ({record.get('number')})\n"
+                f"{record.get('text')}\n"
+            )
+            wording = record.get("text_type", "paraphrase")
+            attribution = record.get("wording_status", "Wording status not recorded")
+
+        formatted.append(
+            details + f"\nWording: {wording}. {attribution}"
+        )
+        references.append({
+            "label": label,
+            "url": record.get("source_url", ""),
+            "type": kind,
+            "wording": wording,
+            "attribution": attribution,
+        })
+
+    return "\n\n".join(formatted), references
+
+
 def process_chat(user_msg, current_user):
 
     # =========================
@@ -57,21 +97,13 @@ def process_chat(user_msg, current_user):
     quran_results = search_quran(user_msg)
 
     if quran_results:
-
-        verses = ""
-
-        for verse in quran_results:
-            verses += (
-                f"📖 {verse['surah']} ({verse['ayah']})\n"
-                f"{verse['text']}\n\n"
-            )
-
+        reply, references = _scripture_payload(quran_results, "quran")
         return {
-            "reply": verses,
+            "reply": reply,
             "related_topics": [],
-            "references": [],
-            "confidence": "100%",
-            "source": "Quran Engine"
+            "references": references,
+            "confidence": "Retrieved source match; not a correctness probability",
+            "source": "Local Quran excerpt dataset"
         }
 
     # =========================
@@ -81,21 +113,13 @@ def process_chat(user_msg, current_user):
     hadith_results = search_hadith(user_msg)
 
     if hadith_results:
-
-        response = ""
-
-        for hadith in hadith_results:
-            response += (
-                f"📜 {hadith['book']} ({hadith['number']})\n"
-                f"{hadith['text']}\n\n"
-            )
-
+        reply, references = _scripture_payload(hadith_results, "hadith")
         return {
-            "reply": response,
+            "reply": reply,
             "related_topics": [],
-            "references": [],
-            "confidence": "100%",
-            "source": "Hadith Engine"
+            "references": references,
+            "confidence": "Retrieved source match; not an authenticity grade",
+            "source": "Local Hadith summary dataset"
         }
 
     # =========================
@@ -111,22 +135,10 @@ def process_chat(user_msg, current_user):
     # =========================
 
     follow_up_patterns = [
-        r"^how many",
-        r"^why",
-        r"^how",
-        r"^when",
-        r"^where",
-        r"^tell me more",
-        r"^explain more",
-        r"^what about",
-        r"^its",
-        r"^it's",
-        r"^their",
-        r"^them",
-        r"^that",
-        r"^this",
-        r"^those",
-        r"^these"
+        r"^how many", r"^why", r"^how", r"^when", r"^where",
+        r"^tell me more", r"^explain more", r"^what about",
+        r"^its", r"^it's", r"^their", r"^them", r"^that",
+        r"^this", r"^those", r"^these"
     ]
 
     is_follow_up = any(
@@ -153,7 +165,6 @@ def process_chat(user_msg, current_user):
     # =========================
 
     if not context:
-
         return {
             "reply": (
                 "Sorry, I couldn't find authentic Islamic knowledge "
@@ -170,7 +181,6 @@ def process_chat(user_msg, current_user):
     # =========================
 
     if not has_enough_context(context):
-
         return {
             "reply": (
                 "Sorry, I couldn't find enough authentic "
@@ -186,10 +196,7 @@ def process_chat(user_msg, current_user):
     # Prompt Engineering
     # =========================
 
-    prompt = build_prompt(
-        user_msg,
-        context
-    )
+    prompt = build_prompt(user_msg, context)
 
     # =========================
     # AI Response
@@ -202,7 +209,6 @@ def process_chat(user_msg, current_user):
     # =========================
 
     if not validate_response(reply):
-
         reply = (
             "Sorry, I couldn't verify this response "
             "from authentic Islamic sources."
@@ -214,10 +220,7 @@ def process_chat(user_msg, current_user):
     # Citation
     # =========================
 
-    reference = ""
-
-    if topic:
-        reference = get_reference(topic)
+    reference = get_reference(topic) if topic else ""
 
     # =========================
     # Confidence
@@ -230,32 +233,31 @@ def process_chat(user_msg, current_user):
     # =========================
 
     conn = sqlite3.connect(DB_PATH)
-
-    cursor = conn.cursor()
-
-    cursor.execute(
-        """
-        INSERT INTO chat_history
-        (
-            user_id,
-            question,
-            answer,
-            intent,
-            created_at
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            INSERT INTO chat_history
+            (
+                user_id,
+                question,
+                answer,
+                intent,
+                created_at
+            )
+            VALUES(?,?,?,?,?)
+            """,
+            (
+                current_user["id"],
+                user_msg,
+                reply,
+                "knowledge",
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            )
         )
-        VALUES(?,?,?,?,?)
-        """,
-        (
-            current_user["id"],
-            user_msg,
-            reply,
-            "knowledge",
-            datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        )
-    )
-
-    conn.commit()
-    conn.close()
+        conn.commit()
+    finally:
+        conn.close()
 
     # =========================
     # Final Response
