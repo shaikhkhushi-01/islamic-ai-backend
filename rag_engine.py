@@ -39,7 +39,7 @@ def split_into_chunks(text, chunk_size=CHUNK_SIZE):
         if not current:
             current = paragraph
         elif len(current) + 2 + len(paragraph) <= chunk_size:
-            current += "\n\n" + paragraph
+            current += "\\n\\n" + paragraph
         else:
             chunks.append(current)
             current = paragraph
@@ -68,9 +68,12 @@ def build_index():
     conn = sqlite3.connect(DB_PATH)
     try:
         cursor = conn.cursor()
+        # Older/local test databases may not have a reference column.
+        columns = {row[1] for row in cursor.execute("PRAGMA table_info(knowledge)")}
+        reference_expr = "reference" if "reference" in columns else "''"
         cursor.execute(
-            """
-            SELECT topic, detailed_content, content, reference
+            f"""
+            SELECT topic, detailed_content, content, {reference_expr}
             FROM knowledge
             """
         )
@@ -112,7 +115,7 @@ def semantic_search(query):
 
     scored = []
     for item in texts:
-        searchable = f"{item.get('topic', '')}\n{item.get('text', '')}"
+        searchable = f"{item.get('topic', '')}\\n{item.get('text', '')}"
         score, coverage = relevance_score(query, searchable)
         if score < MIN_RELEVANCE_SCORE or coverage < MIN_QUERY_COVERAGE:
             continue
