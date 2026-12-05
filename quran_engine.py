@@ -22,7 +22,7 @@ def search_quran(query, limit=5):
     for verse in quran:
         candidate = " ".join(
             str(verse.get(key, ""))
-            for key in ("topic", "surah", "text")
+            for key in ("topic", "surah", "surah_number", "ayah", "reference", "text")
         )
         score, coverage = relevance_score(query, candidate)
         if score < 55 or coverage < 0.5:
