@@ -73,3 +73,13 @@ Report dataset size, sampling method, language coverage, reviewer qualifications
 ## Proposed research comparisons
 
 A defensible academic study can compare the existing lexical/fuzzy baseline against BM25 and an embedding-based retriever on the same fixed dataset. Keep the generation model and prompt constant when measuring retrieval differences. Then evaluate citation grounding and answer quality separately. These are proposed experiments, not currently implemented results.
+
+
+## Scripture citation provenance
+
+- Local Quran and Hadith records carry a canonical reference label and a source URL for user inspection.
+- Quran English wording is marked as a legacy excerpt/paraphrase where translator attribution is not recorded; it must not be presented as a verified named translation.
+- Hadith text is explicitly marked as a paraphrase/summary, not a direct quotation. The linked collection reference is for source inspection; it is not an independent grading of the chain or edition.
+- Search scores indicate lexical retrieval relevance only. They do not establish that a religious claim is authentic, complete or applicable.
+- The local corpus is deliberately small and incomplete. If no sufficiently relevant record is found, the lookup returns no result rather than claiming comprehensive coverage.
+- Before public scholarly use, have qualified reviewers verify every Arabic source, translation, hadith numbering/edition, grading and claim-to-citation relationship.
