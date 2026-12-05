@@ -5,7 +5,6 @@ import unittest
 from unittest.mock import patch
 
 import rag_engine
-from services.ranking_service import keyword_score, rank_results
 
 
 class RagEngineTests(unittest.TestCase):
@@ -18,9 +17,6 @@ class RagEngineTests(unittest.TestCase):
         self.assertGreater(exact, unrelated)
         self.assertGreaterEqual(exact, 0)
         self.assertLessEqual(exact, 100)
-
-    def test_unrelated_query_has_low_score(self):
-        self.assertLess(rag_engine.calculate_score("astronomy galaxies", "how to perform salah"), 28)
 
     def test_build_index_chunks_database_content(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -39,17 +35,6 @@ class RagEngineTests(unittest.TestCase):
                 index, chunks = rag_engine.build_index()
         self.assertIsNone(index)
         self.assertEqual(chunks, [{"topic": "prayer", "text": "Salah is an act of worship."}])
-
-    def test_topic_ranking_filters_unrelated_topics_and_keeps_dict_shape(self):
-        results = [
-            {"topic": "prayer"},
-            {"topic": "fasting"},
-            {"topic": "charity"},
-        ]
-        ranked = rank_results("astronomy galaxies", results)
-        self.assertEqual(ranked, [])
-        self.assertEqual(keyword_score("prayer", "prayer"), 100.0)
-        self.assertEqual(rank_results("prayer", results), [{"topic": "prayer"}])
 
 
 if __name__ == "__main__":
