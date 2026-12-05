@@ -11,12 +11,10 @@ from ai_engine import (
 
 from hadith_engine import search_hadith
 from quran_engine import search_quran
-from rag_engine import semantic_search
 
 from services.query_service import rewrite_query
 from services.search_service import (
-    search_database,
-    get_last_topic
+    search_database
 )
 
 from services.citation_service import get_reference
@@ -142,67 +140,13 @@ def process_chat(user_msg, current_user):
 
     retrieval = retrieve_context(
         user_msg,
-        session_id
+        session_id,
+        is_follow_up=is_follow_up,
     )
 
     context = retrieval.get("context", "")
     related = retrieval.get("related", [])
     topic = retrieval.get("topic")
-
-    # =========================
-    # Fallback Database Search
-    # =========================
-
-    if not context:
-
-        result = search_database(
-            user_msg,
-            session_id
-        )
-
-        if result:
-
-            context = result.get("text", "")
-            related = result.get("related", [])
-            topic = result.get("topic")
-
-    # =========================
-    # Semantic Search Fallback
-    # =========================
-
-    if not context:
-
-        semantic = semantic_search(user_msg)
-
-        if semantic:
-
-            if isinstance(semantic, str):
-                context = semantic
-                related = []
-                topic = None
-
-            elif isinstance(semantic, list):
-
-                context_parts = []
-
-                for item in semantic:
-
-                    if isinstance(item, dict):
-
-                        item_topic = item.get("topic", "")
-                        item_text = item.get("text", "")
-
-                        context_parts.append(
-                            f"Topic: {item_topic}\n"
-                            f"{item_text}"
-                        )
-
-                context = "\n\n".join(context_parts)
-
-                if semantic and isinstance(semantic[0], dict):
-                    topic = semantic[0].get("topic")
-
-                related = []
 
     # =========================
     # No Knowledge Found
