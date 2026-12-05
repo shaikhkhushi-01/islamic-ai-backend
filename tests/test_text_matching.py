@@ -1,10 +1,9 @@
 import os
 import unittest
 
-# The unit tests use only local matching helpers; these dummy values prevent
-# config.py from requiring production secrets during import.
-os.environ.setdefault('SECRET_KEY', 'unit-test-secret')
-os.environ.setdefault('GROQ_API_KEY', 'unit-test-key')
+# These tests exercise local helpers only; no production credentials are used.
+os.environ.setdefault("SECRET_KEY", "unit-test-secret")
+os.environ.setdefault("GROQ_API_KEY", "unit-test-key")
 
 from services.text_matching import tokens, topic_score, text_score
 from ai_engine import detect_emotion
@@ -30,7 +29,9 @@ class TextMatchingTests(unittest.TestCase):
         self.assertEqual(detect_emotion("I feel sad"), "sad")
 
     def test_unrelated_context_has_no_query_overlap(self):
-        self.assertEqual(text_score("fasting", "Hijab is modest dress in Islam."), 0)\n        # One incidental shared word in a two-term query must not pass a 60% threshold.\n        self.assertLess(text_score("fasting Islam", "Hijab is modest dress in Islam."), 60)
+        self.assertEqual(text_score("fasting", "Hijab is modest dress in Islam."), 0)
+        # One incidental shared word in a two-term query must not pass 60%.
+        self.assertLess(text_score("fasting Islam", "Hijab is modest dress in Islam."), 60)
 
 
 if __name__ == "__main__":
