@@ -1,18 +1,20 @@
 # Islamic AI Assistant
 
-A full-stack Islamic question-answering application combining Quran and Hadith retrieval, a lightweight knowledge-base retrieval pipeline, and Groq-hosted language-model responses.
+An Islamic question-answering web application with a static HTML/CSS/JavaScript frontend, a FastAPI backend, SQLite-backed user/knowledge data, Quran and Hadith lookup modules, and Groq-hosted language-model generation.
 
-> **Implementation note:** The knowledge RAG path uses lexical overlap and fuzzy matching; it is not an embedding/vector-database implementation. The confidence-style UI score is heuristic, not a calibrated probability.
+> **Research transparency:** The current knowledge retrieval is a lightweight lexical/fuzzy baseline (token overlap + RapidFuzz), not embedding-based semantic search. The UI confidence-style value is heuristic, not a calibrated probability. The Quran/Hadith lookup modules use local JSON corpora and fuzzy text matching; their results require source-level scholarly verification.
 
-## At a glance
+## System at a glance
 
 - **Frontend:** HTML, CSS, vanilla JavaScript
 - **Backend:** Python, FastAPI
-- **Language model:** Groq API — `llama-3.3-70b-versatile`
-- **Knowledge store:** SQLite
-- **Knowledge retrieval:** token overlap + RapidFuzz token-set similarity
-- **Authentication:** OAuth2 password form + JWT bearer tokens
-- **Deployment:** Vercel frontend, Render backend
+- **LLM provider:** Groq API
+- **Default model:** `openai/gpt-oss-120b` (override with `GROQ_MODEL`)
+- **Data:** SQLite
+- **Knowledge retrieval:** fixed-size chunks, token overlap and RapidFuzz token-set similarity
+- **Quran/Hadith lookup:** local JSON datasets + fuzzy matching
+- **Authentication:** password hashing, JWT bearer tokens, role-protected admin routes
+- **Hosting:** Vercel frontend, Render backend
 
 ## Live application
 
@@ -20,17 +22,18 @@ A full-stack Islamic question-answering application combining Quran and Hadith r
 - Admin page: https://islamic-ai-frontend.vercel.app/admin.html
 - Backend health: https://islamic-ai-backend-b4z6.onrender.com/health
 
-## Chat request lifecycle
+Production availability and live model access must be verified independently; a successful GitHub build does not prove that the Render service or external Groq API is healthy.
+
+## Request lifecycle
 
 1. The browser sends a signed-in user's message to `POST /chat` with a bearer token.
-2. FastAPI validates the token and passes the request to the chat route.
-3. Greeting handling is applied where relevant.
-4. The chat service coordinates Quran/Hadith lookup and knowledge retrieval paths.
-5. The lightweight RAG engine ranks SQLite knowledge chunks using lexical overlap and fuzzy similarity.
-6. Retrieved context and instructions are passed to the Groq model when generation is needed.
-7. The response is returned to the frontend; chat history is handled by the service layer.
+2. FastAPI authenticates the user and validates the request.
+3. The chat service handles greetings and coordinates Quran/Hadith and knowledge-base retrieval.
+4. The lightweight RAG engine ranks SQLite knowledge chunks using lexical overlap and fuzzy similarity.
+5. When sufficient context is available, the prompt service sends the question and retrieved context to Groq.
+6. The response and metadata are returned to the frontend; user chat history is persisted by the service layer.
 
-See [Architecture](docs/ARCHITECTURE.md) for the detailed flow.
+See [Architecture](docs/ARCHITECTURE.md) for the current implementation details.
 
 ## Repository map
 
@@ -40,7 +43,7 @@ See [Architecture](docs/ARCHITECTURE.md) for the detailed flow.
 ├── config.py               # Environment-backed configuration
 ├── database.py             # SQLite schema and password hashing
 ├── auth.py                 # JWT and authenticated-user dependencies
-├── ai_engine.py            # Greeting helpers and Groq client
+├── ai_engine.py            # Groq client, model selection and greeting helpers
 ├── rag_engine.py           # Chunking and lexical/fuzzy ranking
 ├── routes/                 # HTTP endpoints
 ├── services/               # Business logic and integrations
@@ -49,11 +52,7 @@ See [Architecture](docs/ARCHITECTURE.md) for the detailed flow.
 └── docs/                   # Architecture, API, setup, limitations
 ```
 
-Some modules intentionally remain at the repository root to match the current imports.
-
-## Run locally
-
-### 1. Create an environment
+## Local setup
 
 ```bash
 python -m venv .venv
@@ -63,24 +62,24 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 2. Configure environment variables
-
 Create a local `.env` file (never commit it):
 
 ```env
-SECRET_KEY=replace-with-a-long-random-secret
+SECRET_KEY=<long-random-secret>
 ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=60
-GROQ_API_KEY=your-groq-api-key
-# Optional initial-admin bootstrap; only used if the account does not exist.
+GROQ_API_KEY=<your-groq-api-key>
+# Optional: override the default model only if enabled for your Groq account.
+GROQ_MODEL=openai/gpt-oss-120b
+# Optional first-admin bootstrap; only used if the account does not exist.
 ADMIN_EMAIL=
 ADMIN_USERNAME=
 ADMIN_PASSWORD=
 ```
 
-Production secrets belong in Render environment settings, not source control. Existing admin credentials are not reset during startup.
+Production secrets belong in Render environment settings, not source control. Do not share API keys or JWT secrets in chat, issues, screenshots, or commits.
 
-### 3. Start the API
+Start the API:
 
 ```bash
 uvicorn main:app --reload
@@ -89,15 +88,13 @@ uvicorn main:app --reload
 - Health: `http://127.0.0.1:8000/health`
 - Interactive API documentation: `http://127.0.0.1:8000/docs`
 
-### 4. Run deterministic unit tests
+Run deterministic unit tests:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-Tests use temporary SQLite databases. They do not modify the deployed database or call the Groq API.
-
-The frontend is static HTML/CSS/JavaScript. Serve its directory with a static server and configure its API base URL for your local backend when developing locally.
+The frontend is static HTML/CSS/JavaScript. Serve its directory with a static server and configure its API base URL for the local backend during development.
 
 ## Technical documentation
 
@@ -106,14 +103,14 @@ The frontend is static HTML/CSS/JavaScript. Serve its directory with a static se
 - [Developer guide](docs/DEVELOPMENT.md)
 - [Security, limitations and evaluation plan](docs/QUALITY_AND_LIMITATIONS.md)
 
-## Limitations and responsible use
+## Research and responsible-use boundaries
 
-- The current knowledge retrieval implementation is lexical/fuzzy matching, not embedding-based semantic search.
-- The displayed confidence-style score is heuristic and is not proof of correctness.
-- Citation extraction/validation is not a complete scholarly source-verification system.
-- The assistant is an educational aid, not a substitute for qualified scholars or professional advice.
-- No accuracy, faithfulness, citation-precision, hallucination-rate, multilingual-quality or latency claim is made without a labelled evaluation set and repeatable measurements.
+- Current knowledge retrieval is lexical/fuzzy, not vector-embedding retrieval.
+- The current Quran/Hadith matching logic is fuzzy lookup over local JSON files, not a complete authenticated scholarly citation pipeline.
+- Confidence values are heuristic and must not be interpreted as answer probabilities.
+- The project does not yet claim benchmark accuracy, citation precision, hallucination rate, multilingual quality or latency improvements.
+- Islamic answers can depend on context and scholarly tradition. The assistant is an educational aid, not a replacement for qualified scholars.
 
-## Development principles
+## Engineering principles
 
-Preserve API contracts, keep secrets out of Git, test changes to authentication/retrieval/persistence, and document capabilities accurately. Add a license file before redistributing under an open-source license.
+Preserve API contracts, keep secrets out of Git, test changes to authentication/retrieval/persistence, and document implemented capabilities separately from proposed research extensions. Add a license before redistributing the project under an open-source license.
