@@ -1,4 +1,10 @@
+import os
 import unittest
+
+# The unit tests use only local matching helpers; these dummy values prevent
+# config.py from requiring production secrets during import.
+os.environ.setdefault('SECRET_KEY', 'unit-test-secret')
+os.environ.setdefault('GROQ_API_KEY', 'unit-test-key')
 
 from services.text_matching import tokens, topic_score, text_score
 from ai_engine import detect_emotion
