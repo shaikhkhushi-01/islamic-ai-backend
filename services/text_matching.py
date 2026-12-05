@@ -17,7 +17,6 @@ ALIASES = {
     "sawm": "fasting",
     "sadaqah": "charity",
     "sadaqa": "charity",
-    "zakat": "charity",
     "forgive": "forgiveness",
     "forgiven": "forgiveness",
     "sins": "sin",
