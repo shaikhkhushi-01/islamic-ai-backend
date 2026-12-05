@@ -1,0 +1,64 @@
+import unittest
+from unittest.mock import patch
+
+from services.text_matching import normalize_text, tokenize, relevance_score
+from services.retrieval_service import retrieve_context
+from rag_engine import split_into_chunks, calculate_score
+
+
+class TextMatchingTests(unittest.TestCase):
+    def test_normalization_keeps_letter_s(self):
+        self.assertEqual(normalize_text("Salah, fasting & charity!"), "salah fasting charity")
+
+    def test_islamic_aliases_normalize(self):
+        self.assertIn("prayer", tokenize("Namaz and Salah"))
+        self.assertIn("fasting", tokenize("Roza / Sawm"))
+        self.assertIn("charity", tokenize("Sadaqah"))
+
+    def test_relevance_requires_shared_evidence(self):
+        score, coverage = relevance_score("importance of fasting", "Fasting in Ramadan builds patience")
+        self.assertGreaterEqual(score, 38)
+        self.assertGreaterEqual(coverage, 0.34)
+
+        unrelated, unrelated_coverage = relevance_score("importance of fasting", "Hijab and depression")
+        self.assertEqual(unrelated_coverage, 0)
+        self.assertEqual(unrelated, 0)
+
+    def test_calculate_score_rejects_zero_overlap(self):
+        self.assertEqual(calculate_score("fasting", "hijab depression"), 0)
+
+
+class ChunkingTests(unittest.TestCase):
+    def test_chunks_preserve_paragraphs_when_possible(self):
+        chunks = split_into_chunks("First paragraph.\n\nSecond paragraph.")
+        self.assertEqual(len(chunks), 1)
+        self.assertIn("Second paragraph.", chunks[0])
+
+    def test_long_text_is_bounded(self):
+        chunks = split_into_chunks("x" * 1500, chunk_size=700)
+        self.assertEqual([len(chunk) for chunk in chunks], [700, 700, 100])
+
+
+class RetrievalIsolationTests(unittest.TestCase):
+    @patch("services.retrieval_service.semantic_search")
+    @patch("services.retrieval_service.search_database")
+    def test_direct_topic_context_prevents_semantic_mixing(self, search, semantic):
+        search.return_value = {"topic": "Fasting", "text": "Fasting context", "related": []}
+        result = retrieve_context("What is fasting?", "session-1")
+        self.assertEqual(result["context"], "Fasting context")
+        semantic.assert_not_called()
+
+    @patch("services.retrieval_service.semantic_search")
+    @patch("services.retrieval_service.search_database")
+    def test_semantic_fallback_only_when_direct_context_missing(self, search, semantic):
+        search.return_value = {"topic": None, "text": "", "related": []}
+        semantic.return_value = [
+            {"topic": "Fasting", "text": "Fasting teaches patience", "reference": "KB-1"}
+        ]
+        result = retrieve_context("What is fasting?", "session-1")
+        self.assertIn("Fasting teaches patience", result["context"])
+        self.assertIn("KB-1", result["context"])
+
+
+if __name__ == "__main__":
+    unittest.main()
