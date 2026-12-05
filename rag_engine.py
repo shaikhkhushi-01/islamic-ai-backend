@@ -1,3 +1,4 @@
+import re
 import sqlite3
 
 from database import DB_PATH
@@ -9,7 +10,7 @@ texts = []
 
 
 def normalize_text(text):
-    return " ".join((text or "").lower().split())
+    return " ".join(re.sub(r"[^a-z0-9\\s]", " ", (text or "").lower()).split())
 
 
 def get_words(text):
