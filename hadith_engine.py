@@ -23,7 +23,7 @@ def search_hadith(query, limit=5):
     for hadith in hadiths:
         candidate = " ".join(
             str(hadith.get(key, ""))
-            for key in ("topic", "book", "text")
+            for key in ("topic", "book", "number", "reference", "text")
         )
         score, coverage = relevance_score(query, candidate)
         if score < 55 or coverage < 0.5:
