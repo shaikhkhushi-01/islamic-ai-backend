@@ -1,44 +1,79 @@
 [
   {
     "surah": "Al-Fatiha",
+    "surah_number": 1,
     "ayah": 1,
     "topic": "guidance",
-    "text": "In the name of Allah, the Entirely Merciful, the Especially Merciful."
+    "text": "In the name of Allah, the Entirely Merciful, the Especially Merciful.",
+    "reference": "Qur'an 1:1",
+    "source_url": "https://quran.com/1/1",
+    "translation_attribution": "Legacy English rendering; translator not recorded",
+    "text_type": "excerpt_or_paraphrase"
   },
   {
     "surah": "Al-Baqarah",
+    "surah_number": 2,
     "ayah": 153,
     "topic": "patience",
-    "text": "Indeed, Allah is with the patient."
+    "text": "Indeed, Allah is with the patient.",
+    "reference": "Qur'an 2:153",
+    "source_url": "https://quran.com/2/153",
+    "translation_attribution": "Legacy English rendering; translator not recorded",
+    "text_type": "excerpt_or_paraphrase"
   },
   {
     "surah": "Al-Baqarah",
+    "surah_number": 2,
     "ayah": 286,
     "topic": "hardship",
-    "text": "Allah does not burden a soul beyond that it can bear."
+    "text": "Allah does not burden a soul beyond its capacity.",
+    "reference": "Qur'an 2:286",
+    "source_url": "https://quran.com/2/286",
+    "translation_attribution": "Legacy English rendering; translator not recorded",
+    "text_type": "excerpt_or_paraphrase"
   },
   {
     "surah": "Ar-Rahman",
+    "surah_number": 55,
     "ayah": 13,
     "topic": "blessings",
-    "text": "Which of the favors of your Lord will you deny?"
+    "text": "Which of the favors of your Lord will you deny?",
+    "reference": "Qur'an 55:13",
+    "source_url": "https://quran.com/55/13",
+    "translation_attribution": "Legacy English rendering; translator not recorded",
+    "text_type": "excerpt_or_paraphrase"
   },
   {
     "surah": "Luqman",
+    "surah_number": 31,
     "ayah": 14,
     "topic": "parents",
-    "text": "Be grateful to Me and to your parents."
+    "text": "Be grateful to Me and to your parents.",
+    "reference": "Qur'an 31:14",
+    "source_url": "https://quran.com/31/14",
+    "translation_attribution": "Legacy English rendering; translator not recorded",
+    "text_type": "excerpt_or_paraphrase"
   },
   {
     "surah": "Ash-Sharh",
+    "surah_number": 94,
     "ayah": 5,
     "topic": "hardship",
-    "text": "Indeed, with hardship comes ease."
+    "text": "Indeed, with hardship comes ease.",
+    "reference": "Qur'an 94:5",
+    "source_url": "https://quran.com/94/5",
+    "translation_attribution": "Legacy English rendering; translator not recorded",
+    "text_type": "excerpt_or_paraphrase"
   },
   {
     "surah": "Al-Ikhlas",
+    "surah_number": 112,
     "ayah": 1,
     "topic": "tawheed",
-    "text": "Say, He is Allah, One."
+    "text": "Say, He is Allah, One.",
+    "reference": "Qur'an 112:1",
+    "source_url": "https://quran.com/112/1",
+    "translation_attribution": "Legacy English rendering; translator not recorded",
+    "text_type": "excerpt_or_paraphrase"
   }
 ]
