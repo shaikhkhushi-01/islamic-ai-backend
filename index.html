@@ -1012,33 +1012,41 @@ function addReference(reference) {
 
     if (!reference) return;
 
-    const card =
-        document.createElement("div");
+    const card = document.createElement("div");
+    card.className = "reference-card";
 
-    card.className =
-        "reference-card";
+    const title = document.createElement("strong");
+    title.textContent = "📖 Reference";
 
-
-    const title =
-        document.createElement("strong");
-
-    title.textContent =
-        "📖 Reference";
-
-
-    const text =
-        document.createElement("span");
-
-    text.textContent =
-        " " + reference;
-
+    const text = document.createElement("span");
+    const label = typeof reference === "string"
+        ? reference
+        : (reference.label || "Source");
+    text.textContent = " " + label;
 
     card.appendChild(title);
-
     card.appendChild(text);
 
-    chatBox.appendChild(card);
+    if (
+        typeof reference === "object" &&
+        reference.url &&
+        /^https:\/\//i.test(reference.url)
+    ) {
+        const link = document.createElement("a");
+        link.href = reference.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = " Open source";
+        card.appendChild(link);
+    }
 
+    if (typeof reference === "object" && reference.attribution) {
+        const note = document.createElement("small");
+        note.textContent = " " + reference.attribution;
+        card.appendChild(note);
+    }
+
+    chatBox.appendChild(card);
     scrollBottom();
 }
 
