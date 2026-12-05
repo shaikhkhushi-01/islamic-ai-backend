@@ -1,8 +1,10 @@
+import os
 import re
 from groq import Groq
 from config import GROQ_API_KEY
 
 groq_client = Groq(api_key=GROQ_API_KEY)
+GROQ_MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 
 # ================= EMOTION =================
@@ -75,14 +77,11 @@ def handle_greeting(message):
 
 
 # ================= GROQ =================
-# ================= GROQ =================
 
 def ask_groq(prompt):
 
     response = groq_client.chat.completions.create(
-
-        model="llama-3.3-70b-versatile",
-
+        model=GROQ_MODEL,
         messages=[
             {
                 "role": "user",
