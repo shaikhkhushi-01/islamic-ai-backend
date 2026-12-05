@@ -1,202 +1,143 @@
 import sqlite3
-import re
-from rapidfuzz import fuzz
 
 from database import DB_PATH
+from services.text_matching import normalize_text, relevance_score, tokenize
 
 
-# =========================================================
-# LIGHTWEIGHT RAG ENGINE
-# =========================================================
+# Lightweight lexical/fuzzy baseline. These thresholds are explicit and testable.
+MIN_RELEVANCE_SCORE = 38.0
+MIN_QUERY_COVERAGE = 0.34
+MAX_RESULTS = 3
+CHUNK_SIZE = 700
 
 index = None
 texts = []
 
 
-def normalize_text(text):
-    """
-    Normalize text for lightweight semantic matching.
-    """
-
+def split_into_chunks(text, chunk_size=CHUNK_SIZE):
+    """Split on paragraph boundaries first, then enforce a deterministic size cap."""
+    text = (text or "").strip()
     if not text:
-        return ""
+        return []
 
-    text = text.lower()
+    paragraphs = [part.strip() for part in text.splitlines() if part.strip()]
+    if not paragraphs:
+        paragraphs = [text]
 
-    text = re.sub(
-        r"[^\w\s]",
-        " ",
-        text
-    )
+    chunks = []
+    current = ""
+    for paragraph in paragraphs:
+        while len(paragraph) > chunk_size:
+            piece, paragraph = paragraph[:chunk_size], paragraph[chunk_size:]
+            if current:
+                chunks.append(current)
+                current = ""
+            chunks.append(piece.strip())
 
-    text = re.sub(
-        r"\s+",
-        " ",
-        text
-    )
+        if not paragraph:
+            continue
+        if not current:
+            current = paragraph
+        elif len(current) + 2 + len(paragraph) <= chunk_size:
+            current += "\n\n" + paragraph
+        else:
+            chunks.append(current)
+            current = paragraph
 
-    return text.strip()
+    if current:
+        chunks.append(current)
+    return chunks
+
+
+def normalize_for_search(text):
+    return normalize_text(text)
 
 
 def get_words(text):
-    return set(
-        normalize_text(text).split()
-    )
+    return set(tokenize(text))
 
 
 def calculate_score(query, text):
-
-    query_words = get_words(query)
-    text_words = get_words(text)
-
-    if not query_words or not text_words:
-        return 0
-
-    # Word overlap
-    overlap = len(
-        query_words.intersection(text_words)
-    )
-
-    overlap_score = (
-        overlap / len(query_words)
-    ) * 100
-
-    # Fuzzy similarity
-    fuzzy_score = fuzz.token_set_ratio(
-        query,
-        text
-    )
-
-    # Combined score
-    score = (
-        overlap_score * 0.65
-        +
-        fuzzy_score * 0.35
-    )
-
+    score, coverage = relevance_score(query, text)
+    if coverage < MIN_QUERY_COVERAGE:
+        return 0.0
     return score
 
 
 def build_index():
-
     conn = sqlite3.connect(DB_PATH)
-
-    cursor = conn.cursor()
-
-    cursor.execute(
-        """
-        SELECT topic,
-               detailed_content,
-               content
-        FROM knowledge
-        """
-    )
-
-    rows = cursor.fetchall()
-
-    conn.close()
+    try:
+        cursor = conn.cursor()
+        cursor.execute(
+            """
+            SELECT topic, detailed_content, content, reference
+            FROM knowledge
+            """
+        )
+        rows = cursor.fetchall()
+    finally:
+        conn.close()
 
     chunks = []
-
-    CHUNK_SIZE = 700
-
-    for topic, detailed, content in rows:
-
-        text = detailed if detailed else content
-
-        if not text:
+    for topic, detailed, content, reference in rows:
+        source_text = detailed if detailed else content
+        if not source_text:
             continue
-
-        text = str(text)
-
-        for i in range(
-            0,
-            len(text),
-            CHUNK_SIZE
-        ):
-
-            chunk = text[
-                i:i + CHUNK_SIZE
-            ]
-
-            if not chunk.strip():
-                continue
-
+        for chunk_number, chunk in enumerate(split_into_chunks(str(source_text))):
             chunks.append(
                 {
-                    "topic": topic,
-                    "text": chunk
+                    "topic": topic or "",
+                    "text": chunk,
+                    "reference": reference or "",
+                    "chunk_id": f"{topic or 'unknown'}:{chunk_number}",
                 }
             )
-
     return None, chunks
 
 
 def initialize_rag():
-
-    global index
-    global texts
-
+    global index, texts
     if not texts:
-
         index, texts = build_index()
-
     return index, texts
 
 
 def semantic_search(query):
-
-    global index
-    global texts
-
+    """Return only evidence-bearing lexical matches, at most one chunk per topic."""
+    global index, texts
     if not texts:
-
         initialize_rag()
-
     if not texts:
-
         return []
 
-    scored_results = []
-
+    scored = []
     for item in texts:
-
-        score = calculate_score(
-            query,
-            item["text"]
-        )
-
-        if score <= 0:
+        searchable = f"{item.get('topic', '')}\n{item.get('text', '')}"
+        score, coverage = relevance_score(query, searchable)
+        if score < MIN_RELEVANCE_SCORE or coverage < MIN_QUERY_COVERAGE:
             continue
+        result = dict(item)
+        result["score"] = score
+        result["query_coverage"] = coverage
+        scored.append(result)
 
-        scored_results.append(
-            (
-                score,
-                item
-            )
-        )
+    scored.sort(key=lambda item: item["score"], reverse=True)
 
-    scored_results.sort(
-        key=lambda x: x[0],
-        reverse=True
-    )
-
-    # Return top 3 results
-    results = [
-        item
-        for score, item
-        in scored_results[:3]
-    ]
-
+    # Avoid mixing multiple chunks from one topic into a single answer context.
+    results, seen_topics = [], set()
+    for item in scored:
+        topic_key = (item.get("topic") or "").casefold()
+        if topic_key in seen_topics:
+            continue
+        seen_topics.add(topic_key)
+        results.append(item)
+        if len(results) >= MAX_RESULTS:
+            break
     return results
 
 
 def refresh_index():
-
-    global index
-    global texts
-
+    global index, texts
     index = None
     texts = []
-
-    initialize_rag()
+    return initialize_rag()
