@@ -225,3 +225,36 @@ def test_chat_rejects_empty_message(monkeypatch, tmp_path):
         )
         assert response.status_code == 200
         assert response.json()["reply"] == "Please ask something meaningful."
+
+
+def test_registration_rejects_invalid_email_and_weak_password(monkeypatch, tmp_path):
+    for client in _client(monkeypatch, tmp_path):
+        invalid_email = client.post(
+            "/register",
+            json={
+                "username": "Test User",
+                "email": "not-an-email",
+                "password": "Strong-test-pass-123",
+            },
+        )
+        assert invalid_email.status_code == 422
+
+        weak_password = client.post(
+            "/register",
+            json={
+                "username": "Test User",
+                "email": "test@example.com",
+                "password": "short",
+            },
+        )
+        assert weak_password.status_code == 422
+
+
+def test_history_and_feedback_reject_missing_authentication(monkeypatch, tmp_path):
+    for client in _client(monkeypatch, tmp_path):
+        assert client.get("/history").status_code == 401
+        assert client.delete("/clear").status_code == 401
+        assert client.post(
+            "/feedback/",
+            json={"question": "Q", "answer": "A", "rating": "helpful"},
+        ).status_code == 401
