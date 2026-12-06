@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from pydantic import BaseModel, validator
+from pydantic import BaseModel, field_validator
 
 from auth import get_current_user
 from services.feedback_service import save_feedback
@@ -12,21 +12,24 @@ class Feedback(BaseModel):
     answer: str
     rating: str
 
-    @validator("question")
+    @field_validator("question")
+    @classmethod
     def validate_question(cls, value):
         value = value.strip()
         if not value or len(value) > 5000:
             raise ValueError("Question must contain 1 to 5000 characters")
         return value
 
-    @validator("answer")
+    @field_validator("answer")
+    @classmethod
     def validate_answer(cls, value):
         value = value.strip()
         if not value or len(value) > 20000:
             raise ValueError("Answer must contain 1 to 20000 characters")
         return value
 
-    @validator("rating")
+    @field_validator("rating")
+    @classmethod
     def validate_rating(cls, value):
         value = value.strip()
         if not value or len(value) > 30:
