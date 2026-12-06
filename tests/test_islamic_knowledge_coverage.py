@@ -21,6 +21,7 @@ class IslamicKnowledgeCoverageTests(unittest.TestCase):
             "What does the Qur'an teach about gratitude?": "gratitude",
             "Tell me about mercy and forgiveness in the Quran": "forgiveness",
             "What does Islam say about treating parents?": "parents",
+            "What does Islam teach about kindness towards parents?": "parents",
             "What does the Quran say about justice?": "justice",
             "What are the Quran's teachings about charity?": "charity",
             "Why do Muslims fast in Ramadan?": "fasting",
