@@ -16,14 +16,14 @@ def test_fusion_promotes_candidates_ranked_by_both_retrievers():
 
 
 @pytest.mark.parametrize(
-    ("lexical_weight", "dense_weight", "expected_id"),
+    ("lexical_weight", "dense_weight", "expected_id", "expected_source"),
     [
-        (1, 0, "lex"),
-        (0, 1, "dense"),
+        (1, 0, "lex", "lexical"),
+        (0, 1, "dense", "dense"),
     ],
 )
 def test_zero_weight_source_is_excluded_from_fused_candidates(
-    lexical_weight, dense_weight, expected_id
+    lexical_weight, dense_weight, expected_id, expected_source
 ):
     lexical = [item("lex", "lexical result")]
     dense = [item("dense", "dense result")]
@@ -35,7 +35,7 @@ def test_zero_weight_source_is_excluded_from_fused_candidates(
         rank_constant=1,
     )
     assert [row["chunk_id"] for row in result] == [expected_id]
-    assert result[0]["retrieval_sources"] == [expected_id]
+    assert result[0]["retrieval_sources"] == [expected_source]
 
 
 def test_fusion_deduplicates_within_each_source_and_limits_results():
