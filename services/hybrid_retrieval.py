@@ -31,6 +31,10 @@ def reciprocal_rank_fusion(
         ("lexical", lexical_results or [], lexical_weight),
         ("dense", dense_results or [], dense_weight),
     ):
+        # A zero-weight source is disabled for this ablation and must not
+        # contribute candidates to the fused result set.
+        if weight == 0:
+            continue
         seen = set()
         for rank, item in enumerate(results, start=1):
             source_id = item.get("chunk_id") or item.get("reference")
