@@ -24,7 +24,7 @@ class RegisterUser(BaseModel):
     @classmethod
     def validate_email(cls, value):
         value = value.strip().lower()
-        if len(value) > 254 or not re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", value):
+        if len(value) > 254 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", value):
             raise ValueError("A valid email address is required")
         return value
 
