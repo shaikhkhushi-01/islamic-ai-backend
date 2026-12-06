@@ -38,5 +38,5 @@ def search_hadith(query, limit=5):
         )
         results.append(result)
 
-    results.sort(key=lambda item: (item["score"], item["coverage"]), reverse=True)
+    # Prefer an exact topic match when broad terms (e.g. "kindness") match\n    # more than one record equally. Full-query relevance still ranks first.\n    results.sort(\n        key=lambda item: (\n            item["score"],\n            item["coverage"],\n            relevance_score(query, item.get("topic", ""))[0],\n        ),\n        reverse=True,\n    )
     return results[:max(0, limit)]
