@@ -24,6 +24,9 @@ class IslamicKnowledgeCoverageTests(unittest.TestCase):
             "What does Islam teach about kindness towards parents?": "parents",
             "What does the Quran say about justice?": "justice",
             "What are the Quran's teachings about charity?": "charity",
+            "What does the Quran teach about charity and helping the poor?": "charity",
+            "How should Muslims help people in need?": "charity",
+            "What does the Quran say about zakat recipients?": "charity",
             "Why do Muslims fast in Ramadan?": "fasting",
             "What does the Quran say about seeking knowledge?": "knowledge",
             "How should believers deal with hardship?": "hardship",
@@ -38,6 +41,16 @@ class IslamicKnowledgeCoverageTests(unittest.TestCase):
                     f"Expected topic {topic!r} for: {question}; got "
                     f"{[item.get('topic') for item in results]}",
                 )
+
+    def test_charity_question_returns_poor_and_needy_references(self):
+        results = quran_engine.search_quran(
+            "What does the Quran teach about charity and helping the poor?", limit=5
+        )
+        references = {item["reference"] for item in results}
+        self.assertTrue(
+            references.intersection({"Qur'an 9:60", "Qur'an 76:8", "Qur'an 2:215"}),
+            f"Expected poor/needy charity references; got {references}",
+        )
 
     def test_patience_question_returns_multiple_relevant_references(self):
         results = quran_engine.search_quran(
