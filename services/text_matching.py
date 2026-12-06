@@ -67,12 +67,10 @@ ALIASES = {
     "trusting": "trust",
     "trusted": "trust",
     "sabr": "patience",
-    "sabr": "patience",
     "shukr": "gratitude",
     "rahmah": "mercy",
     "rahma": "mercy",
     "tawakkul": "trust",
-    "sadaqah": "charity",
     "sadqah": "charity",
     "ilm": "knowledge",
     "adl": "justice",
@@ -91,6 +89,8 @@ ALIASES = {
     "duaa": "supplication",
     "qiyamah": "judgment",
     "akhirah": "afterlife",
+    "kindness": "kind",
+    "kindly": "kind",
 }
 
 
