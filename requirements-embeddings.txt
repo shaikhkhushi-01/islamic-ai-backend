@@ -1,0 +1,3 @@
+# Optional only; do not install in the lightweight production API environment by default.
+# BGE-M3 weights are downloaded separately on first model load.
+sentence-transformers>=3.0,<6
