@@ -89,8 +89,6 @@ ALIASES = {
     "duaa": "supplication",
     "qiyamah": "judgment",
     "akhirah": "afterlife",
-    "kindness": "kind",
-    "kindly": "kind",
 }
 
 
