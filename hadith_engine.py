@@ -6,7 +6,7 @@ provided. Search scores are retrieval signals, not hadith authenticity grades.
 import json
 from pathlib import Path
 
-from services.text_matching import relevance_score
+from services.text_matching import relevance_score, tokenize
 
 
 _DATA_PATH = Path(__file__).resolve().parent / "data" / "hadith.json"
@@ -38,5 +38,14 @@ def search_hadith(query, limit=5):
         )
         results.append(result)
 
-    # Prefer an exact topic match when broad terms (e.g. "kindness") match\n    # more than one record equally. Full-query relevance still ranks first.\n    results.sort(\n        key=lambda item: (\n            item["score"],\n            item["coverage"],\n            relevance_score(query, item.get("topic", ""))[0],\n        ),\n        reverse=True,\n    )
+    # For a one-word topic lookup, prefer the record whose topic exactly matches.
+    # For natural-language questions, full-query relevance remains the primary rank.
+    query_tokens = set(tokenize(query))
+    def ranking(item):
+        topic_overlap = len(query_tokens.intersection(tokenize(item.get("topic", ""))))
+        if len(query_tokens) == 1:
+            return (topic_overlap, item["score"], item["coverage"])
+        return (item["score"], item["coverage"], topic_overlap)
+
+    results.sort(key=ranking, reverse=True)
     return results[:max(0, limit)]
