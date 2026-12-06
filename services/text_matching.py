@@ -4,6 +4,7 @@ This module deliberately does not claim semantic/embedding retrieval. It normali
 common Islamic terms and scores lexical evidence so weak fuzzy matches can abstain.
 """
 import re
+import unicodedata
 from rapidfuzz import fuzz
 
 
@@ -89,11 +90,33 @@ ALIASES = {
     "duaa": "supplication",
     "qiyamah": "judgment",
     "akhirah": "afterlife",
+    "صبر": "patience",
+    "شكر": "gratitude",
+    "رحمة": "mercy",
+    "رحمه": "mercy",
+    "صدقة": "charity",
+    "صدقہ": "charity",
+    "زكاة": "zakat",
+    "زکوٰۃ": "zakat",
+    "علم": "knowledge",
+    "عدل": "justice",
+    "والدين": "parents",
+    "والدین": "parents",
+    "نماز": "prayer",
+    "صلاة": "prayer",
+    "صوم": "fasting",
+    "روزہ": "fasting",
+    "تقوى": "piety",
+    "تقوی": "piety",
+    "دعاء": "supplication",
+    "دعا": "supplication",
 }
 
 
 def normalize_text(value):
-    value = (value or "").lower()
+    value = unicodedata.normalize("NFKC", value or "").lower()
+    value = "".join(char for char in value if unicodedata.category(char) != "Mn")
+    value = value.translate(str.maketrans({"أ": "ا", "إ": "ا", "آ": "ا", "ٱ": "ا", "ى": "ي"}))
     # Treat common Qur'an spellings as the same search token.
     value = re.sub(r"qur['’]?an", "quran", value)
     value = re.sub(r"[^\w\s]", " ", value, flags=re.UNICODE)
