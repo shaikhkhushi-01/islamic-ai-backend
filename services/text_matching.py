@@ -14,7 +14,7 @@ STOPWORDS = {
     "there", "these", "this", "to", "was", "what", "when", "where", "which",
     "who", "why", "will", "with", "would", "you", "your", "about", "explain",
     "meaning", "importance", "benefits", "benefit", "islam", "islamic",
-    "believers", "muslims", "seeking", "deal", "treating", "say", "quran", "teach", "teaches", "towards",
+    "believers", "muslims", "seeking", "deal", "treat", "treating", "others", "other", "should", "say", "quran", "teach", "teaches", "towards", "people",
 }
 
 ALIASES = {
@@ -76,6 +76,11 @@ ALIASES = {
     "sadqah": "charity",
     "ilm": "knowledge",
     "adl": "justice",
+    "fair": "justice",
+    "fairly": "justice",
+    "fairness": "justice",
+    "equally": "justice",
+    "equality": "justice",
     "walidain": "parents",
     "birr": "righteousness",
     "akhlaq": "character",
