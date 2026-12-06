@@ -102,6 +102,8 @@ The frontend is static HTML/CSS/JavaScript. Serve its directory with a static se
 - [API reference](docs/API.md)
 - [Developer guide](docs/DEVELOPMENT.md)
 - [Security, limitations and evaluation plan](docs/QUALITY_AND_LIMITATIONS.md)
+- [MBZUAI research brief](docs/MBZUAI_RESEARCH_BRIEF.md)
+- [Reproducible evaluation protocol](docs/MBZUAI_EVALUATION_PROTOCOL.md)
 
 ## Research and responsible-use boundaries
 
