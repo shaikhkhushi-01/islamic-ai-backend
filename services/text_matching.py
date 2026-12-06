@@ -14,6 +14,7 @@ STOPWORDS = {
     "there", "these", "this", "to", "was", "what", "when", "where", "which",
     "who", "why", "will", "with", "would", "you", "your", "about", "explain",
     "meaning", "importance", "benefits", "benefit", "islam", "islamic",
+    "believers", "muslims", "seeking", "deal", "treating", "say", "quran",
 }
 
 ALIASES = {
@@ -42,12 +43,37 @@ ALIASES = {
     "wudu": "ablution",
     "wuzu": "ablution",
     "ramazan": "ramadan",
-    "ramzan": "ramadan",
+    "ramzan": "fasting",
+    "ramadan": "fasting",
+    "trusting": "trust",
+    "trusted": "trust",
+    "sabr": "patience",
+    "sabr": "patience",
+    "shukr": "gratitude",
+    "rahmah": "mercy",
+    "rahma": "mercy",
+    "tawakkul": "trust",
+    "sadaqah": "charity",
+    "sadqah": "charity",
+    "ilm": "knowledge",
+    "adl": "justice",
+    "walidain": "parents",
+    "birr": "righteousness",
+    "akhlaq": "character",
+    "taqwa": "piety",
+    "dhikr": "remembrance",
+    "zikr": "remembrance",
+    "dua": "supplication",
+    "duaa": "supplication",
+    "qiyamah": "judgment",
+    "akhirah": "afterlife",
 }
 
 
 def normalize_text(value):
     value = (value or "").lower()
+    # Treat common Qur'an spellings as the same search token.
+    value = re.sub(r"qur['’]?an", "quran", value)
     value = re.sub(r"[^\w\s]", " ", value, flags=re.UNICODE)
     return " ".join(value.split())
 
