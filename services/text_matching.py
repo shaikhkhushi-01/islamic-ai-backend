@@ -14,6 +14,7 @@ STOPWORDS = {
     "there", "these", "this", "to", "was", "what", "when", "where", "which",
     "who", "why", "will", "with", "would", "you", "your", "about", "explain",
     "meaning", "importance", "benefits", "benefit", "islam", "islamic",
+    "believers", "muslims", "seeking", "deal", "treating", "say",
 }
 
 ALIASES = {
@@ -42,7 +43,10 @@ ALIASES = {
     "wudu": "ablution",
     "wuzu": "ablution",
     "ramazan": "ramadan",
-    "ramzan": "ramadan",
+    "ramzan": "fasting",
+    "ramadan": "fasting",
+    "trusting": "trust",
+    "trusted": "trust",
     "sabr": "patience",
     "sabr": "patience",
     "shukr": "gratitude",
