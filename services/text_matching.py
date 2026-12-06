@@ -14,7 +14,7 @@ STOPWORDS = {
     "there", "these", "this", "to", "was", "what", "when", "where", "which",
     "who", "why", "will", "with", "would", "you", "your", "about", "explain",
     "meaning", "importance", "benefits", "benefit", "islam", "islamic",
-    "believers", "muslims", "seeking", "deal", "treating", "say", "quran",
+    "believers", "muslims", "seeking", "deal", "treating", "say", "quran", "teach", "teaches", "towards",
 }
 
 ALIASES = {
