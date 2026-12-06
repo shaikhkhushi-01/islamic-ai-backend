@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -11,10 +13,18 @@ from routes.history_routes import router as history_router
 from routes.feedback_routes import router as feedback_router
 
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    init_db()
+    seed_data()
+    yield
+
+
 app = FastAPI(
     title="Islamic AI API",
     version="2.0.0",
-    description="MBZUAI Level Islamic AI Assistant"
+    description="MBZUAI Level Islamic AI Assistant",
+    lifespan=lifespan,
 )
 
 
@@ -38,12 +48,6 @@ app.include_router(auth_router)
 app.include_router(admin_router)
 app.include_router(history_router)
 app.include_router(feedback_router)
-
-
-@app.on_event("startup")
-def startup():
-    init_db()
-    seed_data()
 
 
 @app.get("/")
