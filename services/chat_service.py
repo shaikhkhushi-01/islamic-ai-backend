@@ -66,6 +66,29 @@ def _scripture_payload(records, kind):
 
     return "\n\n".join(formatted), references
 
+ 
+def _save_chat_history(user_id, question, answer, intent="knowledge"):
+    """Persist every completed assistant turn for the authenticated user."""
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        conn.execute(
+            """
+            INSERT INTO chat_history
+            (user_id, question, answer, intent, created_at)
+            VALUES (?, ?, ?, ?, ?)
+            """,
+            (
+                user_id,
+                question,
+                answer,
+                intent,
+                datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+            ),
+        )
+        conn.commit()
+    finally:
+        conn.close()
+
 
 def process_chat(user_msg, current_user):
 
@@ -82,6 +105,7 @@ def process_chat(user_msg, current_user):
     greeting = handle_greeting(user_msg)
 
     if greeting:
+        _save_chat_history(current_user["id"], user_msg, greeting, "greeting")
         return {
             "reply": greeting,
             "related_topics": [],
@@ -98,6 +122,7 @@ def process_chat(user_msg, current_user):
 
     if quran_results:
         reply, references = _scripture_payload(quran_results, "quran")
+        _save_chat_history(current_user["id"], user_msg, reply, "quran")
         return {
             "reply": reply,
             "related_topics": [],
@@ -114,6 +139,7 @@ def process_chat(user_msg, current_user):
 
     if hadith_results:
         reply, references = _scripture_payload(hadith_results, "hadith")
+        _save_chat_history(current_user["id"], user_msg, reply, "hadith")
         return {
             "reply": reply,
             "related_topics": [],
@@ -165,11 +191,13 @@ def process_chat(user_msg, current_user):
     # =========================
 
     if not context:
+        reply = (
+            "Sorry, I couldn't find authentic Islamic knowledge "
+            "related to your question."
+        )
+        _save_chat_history(current_user["id"], user_msg, reply, "abstention")
         return {
-            "reply": (
-                "Sorry, I couldn't find authentic Islamic knowledge "
-                "related to your question."
-            ),
+            "reply": reply,
             "related_topics": [],
             "references": [],
             "confidence": "20%",
@@ -181,11 +209,13 @@ def process_chat(user_msg, current_user):
     # =========================
 
     if not has_enough_context(context):
+        reply = (
+            "Sorry, I couldn't find enough authentic "
+            "Islamic evidence to answer this question."
+        )
+        _save_chat_history(current_user["id"], user_msg, reply, "abstention")
         return {
-            "reply": (
-                "Sorry, I couldn't find enough authentic "
-                "Islamic evidence to answer this question."
-            ),
+            "reply": reply,
             "related_topics": related,
             "references": [],
             "confidence": "20%",
@@ -232,32 +262,7 @@ def process_chat(user_msg, current_user):
     # Save Chat History
     # =========================
 
-    conn = sqlite3.connect(DB_PATH)
-    try:
-        cursor = conn.cursor()
-        cursor.execute(
-            """
-            INSERT INTO chat_history
-            (
-                user_id,
-                question,
-                answer,
-                intent,
-                created_at
-            )
-            VALUES(?,?,?,?,?)
-            """,
-            (
-                current_user["id"],
-                user_msg,
-                reply,
-                "knowledge",
-                datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-            )
-        )
-        conn.commit()
-    finally:
-        conn.close()
+    _save_chat_history(current_user["id"], user_msg, reply, "knowledge")
 
     # =========================
     # Final Response
