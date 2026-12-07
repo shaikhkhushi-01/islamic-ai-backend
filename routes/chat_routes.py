@@ -2,7 +2,6 @@ from fastapi import APIRouter, Depends
 
 from auth import get_current_user
 from models.schemas import Message
-from ai_engine import handle_greeting
 from services.chat_service import process_chat
 
 router = APIRouter()
@@ -20,18 +19,6 @@ def chat(
 
         return {
             "reply": "Please ask something meaningful."
-        }
-
-    greeting = handle_greeting(user_msg)
-
-    if greeting:
-
-        return {
-
-            "reply": greeting,
-
-            "related_topics": []
-
         }
 
     return process_chat(
