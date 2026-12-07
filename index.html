@@ -97,6 +97,7 @@ body {
 ========================================================= */
 
 .chat-container {
+    position: relative;
     width: min(100%, 480px);
     height: min(800px, 94vh);
 
@@ -189,6 +190,39 @@ body {
     font-size: 11px;
 }
 
+
+.history-btn {
+    left: 57px;
+    padding: 0 10px;
+    border-radius: 18px;
+    font-size: 11px;
+}
+.history-drawer {
+    position: absolute; z-index: 20; inset: 0;
+    background: rgba(0,0,0,.38); display: flex; justify-content: flex-start;
+}
+.history-drawer.hidden { display: none; }
+.history-panel {
+    width: min(86%,330px); height: 100%; display: flex; flex-direction: column;
+    background: var(--surface); color: var(--text); box-shadow: 8px 0 28px rgba(0,0,0,.2);
+}
+.history-panel-header {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:17px 15px; background:var(--primary); color:#fff; border-bottom:3px solid var(--gold);
+}
+.history-panel-header strong { font-size:15px; }
+.history-close,.new-chat-btn { border:0; border-radius:9px; padding:8px 11px; cursor:pointer; font-weight:700; }
+.history-close { background:rgba(255,255,255,.14); color:#fff; }
+.new-chat-btn { margin:13px; background:var(--primary); color:#fff; }
+.history-list { flex:1; overflow-y:auto; padding:0 12px 14px; }
+.history-item {
+    display:block; width:100%; margin:0 0 8px; padding:12px;
+    border:1px solid var(--border); border-radius:10px; background:var(--chat-bg);
+    color:var(--text); text-align:left; font:inherit; font-size:12px; line-height:1.5;
+    cursor:pointer; overflow-wrap:anywhere;
+}
+.history-item:hover,.history-item:focus-visible { border-color:var(--gold); outline:none; }
+.history-empty { padding:18px 10px; color:var(--muted); font-size:12px; line-height:1.6; text-align:center; }
 
 /* =========================================================
    4. CHAT AREA
@@ -724,6 +758,8 @@ body {
             🌙
         </button>
 
+        <button class="header-btn history-btn" type="button" onclick="toggleHistory()" aria-label="Open chat history" title="Chat history">History</button>
+
         <div class="header-title">
             🤖 Islamic AI Assistant
         </div>
@@ -740,6 +776,17 @@ body {
 
     </div>
 
+
+    <div class="history-drawer hidden" id="historyDrawer" aria-label="Chat history">
+        <section class="history-panel" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+            <div class="history-panel-header">
+                <strong id="historyTitle">🕘 Chat History</strong>
+                <button class="history-close" type="button" onclick="toggleHistory(false)" aria-label="Close history">✕</button>
+            </div>
+            <button class="new-chat-btn" type="button" onclick="startNewChat()">＋ New chat</button>
+            <div class="history-list" id="historyList"><div class="history-empty">Loading saved questions…</div></div>
+        </section>
+    </div>
 
     <!-- =====================================================
          CHAT
@@ -1307,6 +1354,9 @@ async function sendMessage() {
         );
 
 
+        // Refresh saved entries without replacing the current conversation.
+        await loadHistory(false);
+
         /* Voice */
 
         speakText(reply);
@@ -1401,83 +1451,94 @@ function showRelated(topics) {
    HISTORY
 ========================================================= */
 
-async function loadHistory() {
+let historyEntries = [];
 
+function toggleHistory(forceOpen) {
+    const drawer = document.getElementById("historyDrawer");
+    const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : drawer.classList.contains("hidden");
+    drawer.classList.toggle("hidden", !shouldOpen);
+    if (shouldOpen) renderHistoryList();
+}
+
+function renderHistoryList() {
+    const list = document.getElementById("historyList");
+    list.innerHTML = "";
+    if (!historyEntries.length) {
+        const empty = document.createElement("div");
+        empty.className = "history-empty";
+        empty.textContent = "No saved chats yet. Your questions and answers will appear here after a conversation.";
+        list.appendChild(empty);
+        return;
+    }
+    historyEntries.slice().reverse().forEach((item, reverseIndex) => {
+        const entryIndex = historyEntries.length - 1 - reverseIndex;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "history-item";
+        button.textContent = item.question || "Untitled question";
+        button.title = "Open this saved question and answer";
+        button.addEventListener("click", () => showHistoryItem(entryIndex));
+        list.appendChild(button);
+    });
+}
+
+function showHistoryItem(index) {
+    const item = historyEntries[index];
+    if (!item) return;
+    chatBox.innerHTML = "";
+    addMsg(item.question, "user");
+    addMsg(item.answer, "bot");
+    relatedBox.innerHTML = "";
+    toggleHistory(false);
+}
+
+function startNewChat() {
+    chatBox.innerHTML = `
+        <div class="welcome" id="welcome">
+            <div class="welcome-icon">🕌</div>
+            <h3>Assalamu Alaikum</h3>
+            <p>Ask me about Quran, Hadith, Salah, Ramadan, Dua, or Islamic guidance.</p>
+        </div>`;
+    relatedBox.innerHTML = "";
+    input.value = "";
+    toggleHistory(false);
+    input.focus();
+}
+
+async function loadHistory(renderConversation = true) {
     if (!token) return;
-
-
     try {
-
-        const response =
-            await fetch(
-                `${API_URL}/history`,
-                {
-                    headers: {
-                        "Authorization":
-                            "Bearer " + token
-                    }
-                }
-            );
-
-
+        const response = await fetch(`${API_URL}/history`, {
+            headers: { "Authorization": "Bearer " + token }
+        });
         if (response.status === 401) {
-
-            localStorage.removeItem(
-                "token"
-            );
-
-            window.location.href =
-                "login.html";
-
+            localStorage.removeItem("token");
+            window.location.href = "login.html";
             return;
         }
+        if (!response.ok) throw new Error("History request failed: " + response.status);
 
-
-        if (!response.ok) {
-
-            return;
-        }
-
-
-        const data =
-            await response.json();
-
-
-        if (
-            !data.history ||
-            data.history.length === 0
-        ) {
-
-            return;
-        }
-
+        const data = await response.json();
+        historyEntries = Array.isArray(data.history) ? data.history : [];
+        renderHistoryList();
+        if (!renderConversation || !historyEntries.length) return;
 
         chatBox.innerHTML = "";
-
-
-        data.history.forEach(item => {
-
-            addMsg(
-                item.question,
-                "user"
-            );
-
-            addMsg(
-                item.answer,
-                "bot"
-            );
+        historyEntries.forEach(item => {
+            addMsg(item.question, "user");
+            addMsg(item.answer, "bot");
         });
-
-
         scrollBottom();
-
-
     } catch (error) {
-
-        console.error(
-            "History error:",
-            error
-        );
+        console.error("History error:", error);
+        const list = document.getElementById("historyList");
+        if (list) {
+            list.innerHTML = "";
+            const message = document.createElement("div");
+            message.className = "history-empty";
+            message.textContent = "Chat history could not be loaded. Please try again.";
+            list.appendChild(message);
+        }
     }
 }
 
@@ -1547,6 +1608,8 @@ async function clearChat() {
 
 
         relatedBox.innerHTML = "";
+        historyEntries = [];
+        renderHistoryList();
 
 
     } catch (error) {
