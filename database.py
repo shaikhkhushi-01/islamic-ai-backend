@@ -18,7 +18,7 @@ try:
     from psycopg import IntegrityError as PostgresIntegrityError
 except ImportError:  # SQLite remains available for local development and tests.
     psycopg = None
-    PostgresIntegrityError = Exception
+    PostgresIntegrityError = sqlite3.IntegrityError
 
 INTEGRITY_ERRORS = (sqlite3.IntegrityError, PostgresIntegrityError)
 
