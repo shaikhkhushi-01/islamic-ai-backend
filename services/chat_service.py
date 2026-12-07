@@ -1,8 +1,7 @@
-import sqlite3
 import re
 from datetime import datetime
 
-from database import DB_PATH
+from database import DB_PATH, get_connection
 
 from ai_engine import (
     ask_groq,
@@ -69,7 +68,7 @@ def _scripture_payload(records, kind):
  
 def _save_chat_history(user_id, question, answer, intent="knowledge"):
     """Persist every completed assistant turn for the authenticated user."""
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
     try:
         conn.execute(
             """
