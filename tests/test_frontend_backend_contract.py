@@ -50,8 +50,8 @@ def test_chat_history_export_is_per_account_json_download():
 
     assert 'onclick="downloadMyHistory()"' in html
     assert 'function downloadMyHistory()' in html
-    assert '"format": "islamic-ai-chat-history"' in html
-    assert '"history": historyEntries.map' in html
+        assert 'format: "islamic-ai-chat-history"' in html
+        assert "history: historyEntries.map" in html
     assert 'link.download = "islamic-ai-chat-history-backup.json"' in html
 
 
