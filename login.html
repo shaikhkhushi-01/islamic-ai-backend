@@ -151,7 +151,7 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   hideStatus();
   const email = identifierInput.value.trim();
-  const identifier = email;
+  const identifier = email; // login accepts email or username
   const password = document.getElementById("password").value;
   const username = document.getElementById("username").value.trim();
   if (!identifier || !password || (mode === "register" && !username)) {
