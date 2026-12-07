@@ -150,7 +150,8 @@ async function readError(response) {
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   hideStatus();
-  const identifier = identifierInput.value.trim();
+  const email = identifierInput.value.trim();
+  const identifier = email;
   const password = document.getElementById("password").value;
   const username = document.getElementById("username").value.trim();
   if (!identifier || !password || (mode === "register" && !username)) {
@@ -174,7 +175,7 @@ form.addEventListener("submit", async (event) => {
       showStatus("Account created. Signing you in…", "success");
     }
     const body = new URLSearchParams();
-    body.set("username", identifier);
+    body.set("username", email);
     body.set("password", password);
     const loginResponse = await fetch(API_URL + "/login", {
       method: "POST", headers: {"Content-Type":"application/x-www-form-urlencoded"},
