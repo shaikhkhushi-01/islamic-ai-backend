@@ -67,8 +67,8 @@
           <input id="username" name="username" type="text" autocomplete="name" maxlength="80" placeholder="Enter your name">
         </div>
         <div class="field">
-          <label for="email">Email address</label>
-          <input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="you@example.com">
+          <label for="email" id="identifierLabel">Email address or username</label>
+          <input id="email" name="username" type="text" autocomplete="username" required maxlength="254" placeholder="you@example.com">
         </div>
         <div class="field">
           <label for="password">Password</label>
@@ -86,7 +86,28 @@ let mode = "login";
 const form = document.getElementById("authForm");
 const statusBox = document.getElementById("status");
 const submitButton = document.getElementById("submitButton");
-if (localStorage.getItem("token")) window.location.replace("index.html");
+const identifierInput = document.getElementById("email");
+
+async function validateExistingSession() {
+  const token = localStorage.getItem("token");
+  if (!token) return;
+  try {
+    const response = await fetch(API_URL + "/history", {
+      headers: {"Authorization": "Bearer " + token}
+    });
+    if (response.ok) {
+      window.location.replace("index.html");
+      return;
+    }
+    if (response.status === 401 || response.status === 403) {
+      localStorage.removeItem("token");
+    }
+  } catch (error) {
+    // Keep the sign-in form available during a temporary network outage.
+  }
+}
+validateExistingSession();
+
 function setMode(nextMode) {
   mode = nextMode;
   const registering = mode === "register";
@@ -94,38 +115,53 @@ function setMode(nextMode) {
   document.getElementById("registerTab").classList.toggle("active", registering);
   document.getElementById("nameField").classList.toggle("hidden", !registering);
   document.getElementById("username").required = registering;
+  identifierInput.autocomplete = registering ? "email" : "username";
+  document.getElementById("identifierLabel").textContent = registering ? "Email address" : "Email address or username";
+  identifierInput.placeholder = registering ? "you@example.com" : "you@example.com or your username";
   document.getElementById("password").autocomplete = registering ? "new-password" : "current-password";
   document.getElementById("heading").textContent = registering ? "Create your account" : "Welcome back";
   document.getElementById("subtitle").textContent = registering ? "Join the learning space in a few simple steps." : "Sign in to continue your conversation.";
   submitButton.textContent = registering ? "Create account" : "Sign in securely";
   hideStatus();
 }
+
 function togglePassword() {
   const field = document.getElementById("password");
   const button = document.querySelector(".toggle");
   field.type = field.type === "password" ? "text" : "password";
   button.textContent = field.type === "password" ? "Show" : "Hide";
 }
+
 function showStatus(message, kind) {
   statusBox.textContent = message;
   statusBox.className = "status show " + kind;
 }
 function hideStatus() { statusBox.textContent = ""; statusBox.className = "status"; }
+
 async function readError(response) {
-  try { const data = await response.json(); return data.detail || data.message || "Something went wrong. Please try again."; }
-  catch { return "Unable to connect right now. Please try again in a moment."; }
+  try {
+    const data = await response.json();
+    return data.detail || data.message || "Something went wrong. Please try again.";
+  } catch {
+    return "Unable to connect right now. Please try again in a moment.";
+  }
 }
+
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   hideStatus();
-  const email = document.getElementById("email").value.trim().toLowerCase();
+  const email = identifierInput.value.trim();
+  const identifier = email; // login accepts email or username
   const password = document.getElementById("password").value;
   const username = document.getElementById("username").value.trim();
-  if (!email || !password || (mode === "register" && !username)) {
+  if (!identifier || !password || (mode === "register" && !username)) {
     showStatus("Please complete all required fields.", "error"); return;
   }
   if (password.length < 8) {
     showStatus("Please use a password with at least 8 characters.", "error"); return;
+  }
+  if (mode === "register" && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) {
+    showStatus("Please enter a valid email address.", "error"); return;
   }
   submitButton.disabled = true;
   submitButton.textContent = mode === "register" ? "Creating account…" : "Signing in…";
@@ -133,7 +169,7 @@ form.addEventListener("submit", async (event) => {
     if (mode === "register") {
       const registerResponse = await fetch(API_URL + "/register", {
         method: "POST", headers: {"Content-Type":"application/json"},
-        body: JSON.stringify({username, email, password})
+        body: JSON.stringify({username, email: identifier, password})
       });
       if (!registerResponse.ok) throw new Error(await readError(registerResponse));
       showStatus("Account created. Signing you in…", "success");
@@ -145,7 +181,12 @@ form.addEventListener("submit", async (event) => {
       method: "POST", headers: {"Content-Type":"application/x-www-form-urlencoded"},
       body
     });
-    if (!loginResponse.ok) throw new Error(await readError(loginResponse));
+    if (!loginResponse.ok) {
+      if (loginResponse.status === 401) {
+        throw new Error("Sign-in failed. Check your email/username and password. If you created this account earlier, use the same password.");
+      }
+      throw new Error(await readError(loginResponse));
+    }
     const data = await loginResponse.json();
     if (!data.access_token) throw new Error("The server did not return a sign-in token.");
     localStorage.setItem("token", data.access_token);

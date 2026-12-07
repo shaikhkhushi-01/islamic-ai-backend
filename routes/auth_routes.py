@@ -15,7 +15,7 @@ def register(user: RegisterUser):
     if not success:
         raise HTTPException(
             status_code=400,
-            detail="Email already registered"
+            detail="Email or username is already registered. Please sign in instead."
         )
 
     return {
@@ -36,7 +36,7 @@ async def login(
     if token is None:
         raise HTTPException(
             status_code=400,
-            detail="Invalid credentials"
+            detail="Invalid email/username or password"
         )
 
     return {

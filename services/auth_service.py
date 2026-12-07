@@ -10,7 +10,7 @@ def register_user(user):
     conn = sqlite3.connect(DB_PATH)
     try:
         cursor = conn.cursor()
-        cursor.execute("SELECT id FROM users WHERE email=?", (email,))
+        cursor.execute("SELECT id FROM users WHERE email=? COLLATE NOCASE", (email,))
         if cursor.fetchone():
             return None
         hashed = hash_password(user.password)
@@ -29,13 +29,24 @@ def register_user(user):
         conn.close()
 
 
-def login_user(email, password):
+def login_user(identifier, password):
+    """Authenticate with either an email address or the account username."""
+    identifier = (identifier or "").strip()
+    if not identifier or not password:
+        return None
+
     conn = sqlite3.connect(DB_PATH)
     try:
         cursor = conn.cursor()
         cursor.execute(
-            "SELECT id,password FROM users WHERE email=?",
-            (email.strip().lower(),),
+            """
+            SELECT id, password
+            FROM users
+            WHERE email = ? COLLATE NOCASE
+               OR username = ? COLLATE NOCASE
+            LIMIT 1
+            """,
+            (identifier.lower(), identifier),
         )
         row = cursor.fetchone()
     finally:
@@ -44,6 +55,10 @@ def login_user(email, password):
     if row is None:
         return None
     user_id, hashed = row
-    if not verify_password(password, hashed):
+    try:
+        if not verify_password(password, hashed):
+            return None
+    except (ValueError, TypeError):
+        # A malformed legacy password hash must fail closed, not crash login.
         return None
     return create_access_token({"sub": str(user_id)})

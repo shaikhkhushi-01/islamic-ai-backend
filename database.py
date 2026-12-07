@@ -6,7 +6,12 @@ from passlib.context import CryptContext
 load_dotenv()
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "islamic_ai.db")
+# Render's local filesystem is ephemeral unless a persistent disk is mounted.
+# Set DATABASE_PATH to a file on that disk (for example /var/data/islamic_ai.db).
+DB_PATH = os.path.abspath(
+    os.getenv("DATABASE_PATH", os.path.join(BASE_DIR, "islamic_ai.db"))
+)
+os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
 
 pwd_context = CryptContext(
     schemes=["bcrypt"],
