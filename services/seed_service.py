@@ -1,7 +1,5 @@
 import os
-import sqlite3
-
-from database import DB_PATH, hash_password
+from database import DB_PATH, get_connection, hash_password
 
 
 def seed_data():
@@ -11,7 +9,7 @@ def seed_data():
     To create the first admin on a fresh database, set ADMIN_EMAIL,
     ADMIN_USERNAME, and ADMIN_PASSWORD in the deployment environment.
     """
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
     try:
         cursor = conn.cursor()
 
