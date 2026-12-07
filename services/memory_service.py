@@ -49,7 +49,6 @@ def get_memory(session_id):
     conn.close()
 
     if row:
-
         return row[0]
 
     return None
@@ -74,38 +73,25 @@ def get_related_topics(current_topic):
 
     current_type = None
 
-    for topic, t in rows:
-
+    for topic, topic_type in rows:
         if topic == current_topic:
-
-            current_type = t
-
+            current_type = topic_type
             break
 
     if current_type is None:
-
         return []
 
-    topics = [
-
+    # Related suggestions must be genuinely close in wording. The previous
+    # 0.30 cutoff allowed unrelated short labels such as "music" for "trust".
+    candidates = [
         topic
-
-        for topic, t in rows
-
-        if t == current_type and topic != current_topic
-
+        for topic, topic_type in rows
+        if topic_type == current_type and topic != current_topic
     ]
 
-    similar = get_close_matches(
-
+    return get_close_matches(
         current_topic,
-
-        topics,
-
-        n=8,
-
-        cutoff=0.30
-
+        candidates,
+        n=5,
+        cutoff=0.65,
     )
-
-    return similar
