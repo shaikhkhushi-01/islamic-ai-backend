@@ -15,10 +15,12 @@ STOPWORDS = {
     "there", "these", "this", "to", "was", "what", "when", "where", "which",
     "who", "why", "will", "with", "would", "you", "your", "about", "explain",
     "meaning", "importance", "benefits", "benefit", "islam", "islamic",
-    "believers", "muslims", "seeking", "deal", "treat", "treating", "others", "other", "should", "say", "quran", "teach", "teaches", "towards", "people",
+    "believers", "muslims", "seeking", "deal", "treat", "treating", "others", "other", "should", "say", "quran", "teach", "teaches", "teaching", "teachings", "towards", "people", "being", "mention", "main",
 }
 
 ALIASES = {
+    "kind": "kindness",
+    "kindly": "kindness",
     "salah": "prayer",
     "namaz": "prayer",
     "salat": "prayer",
