@@ -35,7 +35,7 @@ async def login(
 
     if token is None:
         raise HTTPException(
-            status_code=401,
+            status_code=400,
             detail="Invalid email/username or password"
         )
 
