@@ -1,6 +1,6 @@
 # Islamic AI Assistant
 
-An Islamic question-answering web application with a static HTML/CSS/JavaScript frontend, a FastAPI backend, SQLite-backed user/knowledge data, Quran and Hadith lookup modules, and Groq-hosted language-model generation.
+An Islamic question-answering web application with a static HTML/CSS/JavaScript frontend, a FastAPI backend, SQLite or PostgreSQL-backed user/knowledge data, Quran and Hadith lookup modules, and Groq-hosted language-model generation.
 
 > **Research transparency:** The current knowledge retrieval is a lightweight lexical/fuzzy baseline (token overlap + RapidFuzz), not embedding-based semantic search. The UI confidence-style value is heuristic, not a calibrated probability. The Quran/Hadith lookup modules use local JSON corpora and fuzzy text matching; their results require source-level scholarly verification.
 
@@ -10,7 +10,7 @@ An Islamic question-answering web application with a static HTML/CSS/JavaScript 
 - **Backend:** Python, FastAPI
 - **LLM provider:** Groq API
 - **Default model:** `openai/gpt-oss-120b` (override with `GROQ_MODEL`)
-- **Data:** SQLite (production must use a persistent disk; see deployment note below)
+- **Data:** SQLite for local development/tests; PostgreSQL via `DATABASE_URL` for hosted persistence
 - **Knowledge retrieval:** fixed-size chunks, token overlap and RapidFuzz token-set similarity
 - **Quran/Hadith lookup:** local JSON datasets + fuzzy matching
 - **Authentication:** password hashing, JWT bearer tokens, role-protected admin routes
@@ -25,15 +25,11 @@ An Islamic question-answering web application with a static HTML/CSS/JavaScript 
 Production availability and live model access must be verified independently; a successful GitHub build does not prove that the Render service or external Groq API is healthy.
 
 
-## Production database persistence (important)
+## Hosted database persistence
 
-The default SQLite file is stored beside the application code and may be lost when a hosting platform replaces an instance. On Render, attach a persistent disk to the backend service (mount path `/var/data`) and set the environment variable:
+For a hosted PostgreSQL database such as Neon, set `DATABASE_URL` in the backend host's environment settings. Use Neon's pooled connection string and keep the password private. The application creates the required tables at startup. When `DATABASE_URL` is unset, local development and tests continue to use SQLite (optionally configured with `DATABASE_PATH`).
 
-```env
-DATABASE_PATH=/var/data/islamic_ai.db
-```
-
-Then redeploy the backend. Keep the same disk attached to the same service; do not delete or recreate it during routine deploys. Existing accounts in an ephemeral SQLite file are not automatically migrated to the persistent disk. If the service already has accounts that must be retained, back up/export its current database before switching paths and migrate it to the mounted disk. Without this Render dashboard disk + environment configuration, code changes alone cannot guarantee accounts survive restarts/redeploys.
+**Important migration warning:** Switching `DATABASE_URL` to a new empty PostgreSQL database does not copy existing SQLite users, chat history, feedback, or knowledge. Back up and migrate any data that must be retained before changing the production environment. Do not remove the old SQLite file or change production settings until that migration is complete and verified.
 
 ## Request lifecycle
 

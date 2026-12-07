@@ -1,16 +1,14 @@
-import sqlite3
-
-from database import DB_PATH, hash_password, verify_password
+from database import DB_PATH, get_connection, INTEGRITY_ERRORS, hash_password, verify_password
 from auth import create_access_token
 
 
 def register_user(user):
     email = user.email.strip().lower()
     username = user.username.strip()
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
     try:
         cursor = conn.cursor()
-        cursor.execute("SELECT id FROM users WHERE email=? COLLATE NOCASE", (email,))
+        cursor.execute("SELECT id FROM users WHERE LOWER(email)=LOWER(?)", (email,))
         if cursor.fetchone():
             return None
         hashed = hash_password(user.password)
@@ -20,7 +18,7 @@ def register_user(user):
                 (username, email, hashed),
             )
             conn.commit()
-        except sqlite3.IntegrityError:
+        except INTEGRITY_ERRORS:
             # Also handles duplicate usernames and concurrent duplicate emails.
             conn.rollback()
             return None
@@ -35,7 +33,7 @@ def login_user(identifier, password):
     if not identifier or not password:
         return None
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
     try:
         cursor = conn.cursor()
         cursor.execute(

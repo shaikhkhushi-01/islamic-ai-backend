@@ -1,6 +1,4 @@
-import sqlite3
-
-from database import DB_PATH
+from database import DB_PATH, get_connection
 
 
 # =========================================================
@@ -24,7 +22,7 @@ def add_topic(
     if not content and not detailed:
         raise ValueError("Content is required")
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
 
     try:
         cursor = conn.cursor()
@@ -97,7 +95,7 @@ def add_topic(
 
 def get_dashboard_stats():
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
 
     try:
         cursor = conn.cursor()
@@ -153,7 +151,7 @@ def get_dashboard_stats():
 
 def get_most_asked_questions():
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
 
     try:
         cursor = conn.cursor()

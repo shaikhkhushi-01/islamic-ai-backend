@@ -1,12 +1,11 @@
 import os
-import sqlite3
 from datetime import datetime, timedelta, timezone
 
 from dotenv import load_dotenv
 from jose import JWTError, jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import OAuth2PasswordBearer
-from database import DB_PATH
+from database import DB_PATH, get_connection
 
 load_dotenv()
 
@@ -54,7 +53,7 @@ def get_current_user(token: str = Depends(oauth2_scheme)):
     except (JWTError, ValueError, TypeError, RuntimeError):
         raise credentials_exception
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
     try:
         cursor = conn.cursor()
         cursor.execute(
