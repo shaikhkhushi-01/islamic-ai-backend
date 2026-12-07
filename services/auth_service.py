@@ -33,7 +33,7 @@ def login_user(identifier, password):
     if not identifier or not password:
         return None
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
     try:
         cursor = conn.cursor()
         cursor.execute(
