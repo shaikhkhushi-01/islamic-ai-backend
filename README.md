@@ -10,7 +10,7 @@ An Islamic question-answering web application with a static HTML/CSS/JavaScript 
 - **Backend:** Python, FastAPI
 - **LLM provider:** Groq API
 - **Default model:** `openai/gpt-oss-120b` (override with `GROQ_MODEL`)
-- **Data:** SQLite
+- **Data:** SQLite (production must use a persistent disk; see deployment note below)
 - **Knowledge retrieval:** fixed-size chunks, token overlap and RapidFuzz token-set similarity
 - **Quran/Hadith lookup:** local JSON datasets + fuzzy matching
 - **Authentication:** password hashing, JWT bearer tokens, role-protected admin routes
@@ -23,6 +23,17 @@ An Islamic question-answering web application with a static HTML/CSS/JavaScript 
 - Backend health: https://islamic-ai-backend-b4z6.onrender.com/health
 
 Production availability and live model access must be verified independently; a successful GitHub build does not prove that the Render service or external Groq API is healthy.
+
+
+## Production database persistence (important)
+
+The default SQLite file is stored beside the application code and may be lost when a hosting platform replaces an instance. On Render, attach a persistent disk to the backend service (mount path `/var/data`) and set the environment variable:
+
+```env
+DATABASE_PATH=/var/data/islamic_ai.db
+```
+
+Then redeploy the backend. Keep the same disk attached to the same service; do not delete or recreate it during routine deploys. Existing accounts in an ephemeral SQLite file are not automatically migrated to the persistent disk. If the service already has accounts that must be retained, back up/export its current database before switching paths and migrate it to the mounted disk. Without this Render dashboard disk + environment configuration, code changes alone cannot guarantee accounts survive restarts/redeploys.
 
 ## Request lifecycle
 
