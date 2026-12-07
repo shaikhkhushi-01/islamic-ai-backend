@@ -784,6 +784,7 @@ body {
                 <button class="history-close" type="button" onclick="toggleHistory(false)" aria-label="Close history">✕</button>
             </div>
             <button class="new-chat-btn" type="button" onclick="startNewChat()">＋ New chat</button>
+            <button class="new-chat-btn" type="button" onclick="downloadMyHistory()">↓ Download my history</button>
             <div class="history-list" id="historyList"><div class="history-empty">Loading saved questions…</div></div>
         </section>
     </div>
@@ -1502,6 +1503,35 @@ function startNewChat() {
     input.value = "";
     toggleHistory(false);
     input.focus();
+}
+
+function downloadMyHistory() {
+    if (!historyEntries.length) {
+        alert("There is no saved chat history to export.");
+        return;
+    }
+
+    const backup = {
+        format: "islamic-ai-chat-history",
+        version: 1,
+        exported_at: new Date().toISOString(),
+        chat_count: historyEntries.length,
+        history: historyEntries.map((item) => ({
+            question: item.question,
+            answer: item.answer
+        }))
+    };
+    const blob = new Blob([JSON.stringify(backup, null, 2)], {
+        type: "application/json"
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "islamic-ai-chat-history-backup.json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
 }
 
 async function loadHistory(renderConversation = true) {
