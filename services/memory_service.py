@@ -1,12 +1,11 @@
-import sqlite3
 from difflib import get_close_matches
 
-from database import DB_PATH
+from database import DB_PATH, get_connection
 
 
 def save_memory(session_id, topic):
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
     cursor = conn.cursor()
 
     cursor.execute(
