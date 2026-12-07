@@ -95,7 +95,7 @@ def add_topic(
 
 def get_dashboard_stats():
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
 
     try:
         cursor = conn.cursor()
@@ -151,7 +151,7 @@ def get_dashboard_stats():
 
 def get_most_asked_questions():
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
 
     try:
         cursor = conn.cursor()
