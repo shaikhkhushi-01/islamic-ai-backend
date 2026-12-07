@@ -70,24 +70,24 @@ def search_database(user_msg, session_id, allow_memory_fallback=False):
                 save_memory(session_id, topic)
                 reply = detailed if detailed else (content or "")
                 if reference:
-                    reply += f"\\n\\n📖 Reference: {reference}"
+                    reply += f"\n\n📖 Reference: {reference}"
 
                 emotion = detect_emotion(user_msg)
                 if emotion == "sad":
                     reply += (
-                        "\\n\\n🤲 Dua: Allahumma inni a'udhu bika "
+                        "\n\n🤲 Dua: Allahumma inni a'udhu bika "
                         "minal-hammi wal-hazan."
                     )
                 elif emotion == "anxiety":
-                    reply += "\\n\\n📿 Zikr: Hasbunallahu wa ni'mal wakeel."
+                    reply += "\n\n📿 Zikr: Hasbunallahu wa ni'mal wakeel."
                 elif emotion == "guilt":
                     reply += (
-                        "\\n\\n🕊 Tawbah: Say Astaghfirullah sincerely "
+                        "\n\n🕊 Tawbah: Say Astaghfirullah sincerely "
                         "and turn back to Allah."
                     )
                 elif emotion == "anger":
                     reply += (
-                        "\\n\\n📜 Reminder: Control anger and seek refuge "
+                        "\n\n📜 Reminder: Control anger and seek refuge "
                         "in Allah."
                     )
 
@@ -114,7 +114,7 @@ def search_database(user_msg, session_id, allow_memory_fallback=False):
                     content, detailed, reference = row
                     reply = detailed if detailed else (content or "")
                     if reference:
-                        reply += f"\\n\\n📖 Reference: {reference}"
+                        reply += f"\n\n📖 Reference: {reference}"
                     return {"topic": last_topic, "text": reply, "related": []}
 
         return {"topic": None, "text": "", "related": []}
