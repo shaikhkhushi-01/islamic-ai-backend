@@ -26,7 +26,7 @@ def get_history(user_id):
 
 def clear_history(user_id):
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
 
     cursor = conn.cursor()
 
