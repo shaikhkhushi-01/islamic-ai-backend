@@ -45,6 +45,16 @@ def test_login_frontend_matches_register_and_login_api_contract():
     assert 'localStorage.setItem("token", data.access_token)' in html
 
 
+def test_chat_history_export_is_per_account_json_download():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+
+    assert 'onclick="downloadMyHistory()"' in html
+    assert 'function downloadMyHistory()' in html
+    assert '"format": "islamic-ai-chat-history"' in html
+    assert '"history": historyEntries.map' in html
+    assert 'link.download = "islamic-ai-chat-history-backup.json"' in html
+
+
 def test_production_frontend_origin_passes_chat_cors_preflight():
     client = TestClient(main.app)
     response = client.options(
