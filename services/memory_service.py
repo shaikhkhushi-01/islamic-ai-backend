@@ -30,7 +30,7 @@ def save_memory(session_id, topic):
 
 def get_memory(session_id):
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
 
     cursor = conn.cursor()
 
@@ -55,7 +55,7 @@ def get_memory(session_id):
 
 def get_related_topics(current_topic):
 
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
 
     cursor = conn.cursor()
 
