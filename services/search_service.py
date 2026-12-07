@@ -3,6 +3,7 @@ import sqlite3
 from database import DB_PATH
 from ai_engine import detect_emotion
 from services.ranking_service import rank_results
+from services.text_matching import tokenize
 from services.memory_service import (
     save_memory,
     get_memory,
@@ -11,14 +12,21 @@ from services.memory_service import (
 
 
 def find_best_match(user_msg, topics):
-    """Prefer a real phrase/topic match; do not fuzzy-map arbitrary words."""
-    message = user_msg.lower().strip()
-    topics_sorted = sorted(topics, key=len, reverse=True)
-    for topic in topics_sorted:
-        topic_text = (topic or "").lower().strip()
-        if topic_text and topic_text in message:
-            return topic
-    return None
+    """Match normalized topic tokens, never raw substrings.
+
+    Token normalization handles aliases such as tawakkul -> trust while
+    preventing the topic "islam" from matching the word "islamic".
+    """
+    query_tokens = set(tokenize(user_msg))
+    candidates = []
+    for topic in topics:
+        topic_tokens = set(tokenize(topic))
+        if topic_tokens and topic_tokens.issubset(query_tokens):
+            candidates.append((len(topic_tokens), len(" ".join(topic_tokens)), topic))
+    if not candidates:
+        return None
+    candidates.sort(reverse=True)
+    return candidates[0][2]
 
 
 def search_database(user_msg, session_id, allow_memory_fallback=False):
@@ -49,6 +57,8 @@ def search_database(user_msg, session_id, allow_memory_fallback=False):
         topics = [row[0] for row in rows]
         best_topic = find_best_match(user_msg, topics)
 
+        # A fuzzy-ranked fallback is allowed only when the relevance scorer
+        # found sufficient lexical evidence (rank_results enforces its threshold).
         if not best_topic and ranked_results:
             best_topic = ranked_results[0].get("topic")
 

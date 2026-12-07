@@ -88,6 +88,28 @@ Even Prophet Muhammad ﷺ faced sadness (Year of Sorrow).
             ("gratitude", "🌼 If you are grateful, Allah will increase you (Quran 14:7).", "guidance"),
             ("halal income", "💼 Earning halal sustains blessings in life. Avoid interest (riba) and fraud.", "guidance"),
             ("parents", "👨‍👩‍👧 Islam commands kindness to parents after worship of Allah.", "guidance"),
+            ("trust", "🤲 Tawakkul means placing reliance upon Allah while taking responsible, permissible means.", "guidance",
+             """🤲 TAWAKKUL (RELIANCE UPON ALLAH)
+
+Tawakkul is sincere reliance on Allah while making responsible efforts; it is not passive inaction.
+
+Qur'an 3:159: After making a decision, put your trust in Allah. This is an editorial paraphrase; consult the Arabic text and translations.
+Source: https://quran.com/3/159
+
+Qur'an 65:3: Whoever places trust in Allah, Allah is sufficient for them. This is an editorial paraphrase; consult the Arabic text and translations.
+Source: https://quran.com/65/3
+
+Jami' at-Tirmidhi 2517: The report describes the instruction, "Tie it and rely upon Allah." Sunnah.com lists the Darussalam grading as Hasan; Imam al-Tirmidhi also describes the report as gharīb from Anas.
+Source: https://sunnah.com/tirmidhi:2517
+
+PRACTICAL MEANING:
+• Make a thoughtful plan and take lawful, reasonable steps.
+• Ask Allah for help and make du'a.
+• After doing your part, entrust the outcome to Allah.
+• If the outcome differs from your hopes, respond with patience and continue responsibly.
+
+These summaries are paraphrases, not verbatim translations.
+"""),
             ("anger", "🔥 Control anger. Prophet ﷺ said: The strong person is the one who controls himself when angry.", "guidance"),
         ]
 
