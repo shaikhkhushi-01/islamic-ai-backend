@@ -60,6 +60,18 @@ class AuthServiceTests(unittest.TestCase):
             "test-token",
         )
 
+    def test_sign_in_accepts_username_case_insensitively(self):
+        user = RegisterUser(
+            username="Khushi",
+            email="khushi@example.com",
+            password="correct-horse-battery",
+        )
+        self.assertTrue(auth_service.register_user(user))
+        self.assertEqual(
+            auth_service.login_user("KHUSHI", "correct-horse-battery"),
+            "test-token",
+        )
+
     def test_wrong_password_is_rejected(self):
         user = RegisterUser(
             username="Khushi",

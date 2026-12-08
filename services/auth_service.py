@@ -40,11 +40,11 @@ def login_user(identifier, password):
             """
             SELECT id, password
             FROM users
-            WHERE email = ? COLLATE NOCASE
-               OR username = ? COLLATE NOCASE
+            WHERE LOWER(email) = LOWER(?)
+               OR LOWER(username) = LOWER(?)
             LIMIT 1
             """,
-            (identifier.lower(), identifier),
+            (identifier, identifier),
         )
         row = cursor.fetchone()
     finally:
