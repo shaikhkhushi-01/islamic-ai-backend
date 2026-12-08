@@ -1,4 +1,4 @@
-from database import DB_PATH, get_connection
+import database
 from services.text_matching import normalize_text, relevance_score, tokenize
 
 
@@ -65,7 +65,7 @@ def calculate_score(query, text):
 def build_index():
     # Use the shared database adapter; direct sqlite3.connect bypasses
     # DATABASE_URL and reads an empty ephemeral SQLite file on hosted Postgres.
-    conn = get_connection(DB_PATH)
+    conn = database.get_connection(database.DB_PATH)
     try:
         cursor = conn.cursor()
         try:
