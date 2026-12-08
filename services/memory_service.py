@@ -1,11 +1,11 @@
 from difflib import get_close_matches
 
-from database import DB_PATH, get_connection
+import database
 
 
 def save_memory(session_id, topic):
 
-    conn = get_connection(DB_PATH)
+    conn = database.get_connection(database.DB_PATH)
     cursor = conn.cursor()
 
     cursor.execute(
@@ -30,7 +30,7 @@ def save_memory(session_id, topic):
 
 def get_memory(session_id):
 
-    conn = get_connection(DB_PATH)
+    conn = database.get_connection(database.DB_PATH)
 
     cursor = conn.cursor()
 
@@ -55,7 +55,7 @@ def get_memory(session_id):
 
 def get_related_topics(current_topic):
 
-    conn = get_connection(DB_PATH)
+    conn = database.get_connection(database.DB_PATH)
 
     cursor = conn.cursor()
 
