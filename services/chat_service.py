@@ -233,10 +233,10 @@ def process_chat(user_msg, current_user):
         "reference": reference_text or (references[0] if len(references) == 1 else ""),
         "confidence": confidence,
         "source": (
-            context[:150] if topic and context
-            else topic or (
-                "Qur'an and Hadith datasets" if quran_results or hadith_results
-                else "Retrieved Islamic knowledge"
-            )
+            "Local Quran excerpt dataset" if quran_results and not hadith_results
+            else "Local Hadith summary dataset" if hadith_results and not quran_results
+            else "Qur'an and Hadith datasets" if quran_results and hadith_results
+            else context[:150] if context
+            else topic or "Retrieved Islamic knowledge"
         ),
     }
