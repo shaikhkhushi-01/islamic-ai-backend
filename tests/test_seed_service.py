@@ -74,6 +74,29 @@ class SeedServiceTests(unittest.TestCase):
             ).fetchall()
         self.assertEqual(rows, [("admin", "admin@example.org", "HASH:a-long-test-password", "admin")])
 
+    def test_existing_short_prayer_seed_is_refreshed_with_cited_detail(self):
+        with sqlite3.connect(self.db_path) as conn:
+            conn.execute(
+                """INSERT INTO knowledge
+                   (topic, content, type, detailed_content, reference)
+                   VALUES (?, ?, ?, ?, ?)""",
+                ("prayer", "Old short prayer note", "knowledge", None, None),
+            )
+
+        self.run_seed({})
+        with sqlite3.connect(self.db_path) as conn:
+            rows = conn.execute(
+                """SELECT content, detailed_content, reference
+                   FROM knowledge WHERE topic='prayer'"""
+            ).fetchall()
+
+        self.assertEqual(len(rows), 1)
+        content, detailed, reference = rows[0]
+        self.assertIn("appointed times", content)
+        self.assertGreater(len(detailed), 100)
+        self.assertIn("Qur'an 4:103", reference)
+        self.assertIn("Sahih al-Bukhari 349", reference)
+
 
 if __name__ == "__main__":
     unittest.main()
