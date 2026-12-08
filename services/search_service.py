@@ -1,4 +1,4 @@
-from database import DB_PATH, get_connection
+import database
 from ai_engine import detect_emotion
 from services.ranking_service import rank_results
 from services.text_matching import tokenize
@@ -35,7 +35,7 @@ def _knowledge_references(reference_text):
 
 def search_database(user_msg, session_id, allow_memory_fallback=False):
     # Use the shared adapter so hosted PostgreSQL and local SQLite read the same DB.
-    conn = get_connection(DB_PATH)
+    conn = database.get_connection(database.DB_PATH)
     try:
         cursor = conn.cursor()
         try:
