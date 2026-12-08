@@ -39,14 +39,14 @@ def download_sqlite_backup(current_user=Depends(require_admin)):
     temp.close()
 
     try:
-        # SQLite's backup API produces a consistent snapshot while the app is in use.
-        with sqlite3.connect(f"file:{source_path}?mode=ro", uri=True, timeout=15) as source:
+        # Path.as_uri() percent-encodes spaces, #, and other URI-significant characters.
+        source_uri = source_path.resolve().as_uri() + "?mode=ro"
+        with sqlite3.connect(source_uri, uri=True, timeout=15) as source:
             with sqlite3.connect(backup_path) as destination:
                 source.backup(destination)
                 integrity = destination.execute("PRAGMA integrity_check").fetchone()
                 if not integrity or integrity[0] != "ok":
                     raise RuntimeError("SQLite backup integrity check failed.")
-                # Ensure the expected application tables are present in the snapshot.
                 tables = {
                     row[0]
                     for row in destination.execute(
