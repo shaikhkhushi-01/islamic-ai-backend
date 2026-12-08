@@ -2,32 +2,20 @@ import re
 from datetime import datetime
 
 from database import DB_PATH, get_connection
-
-from ai_engine import (
-    ask_groq,
-    handle_greeting
-)
-
+from ai_engine import ask_groq, handle_greeting
 from hadith_engine import search_hadith
 from quran_engine import search_quran
-
 from services.query_service import rewrite_query
-from services.search_service import (
-    search_database
-)
-
-from services.citation_service import get_reference
 from services.confidence_service import calculate_confidence
 from services.context_service import has_enough_context
 from services.safety_service import validate_response
 from services.retrieval_service import retrieve_context
 from services.prompt_service import build_prompt
-
 from utils.logger import logger
 
 
 def _scripture_payload(records, kind):
-    """Build explicit, frontend-safe citation metadata for local lookup results."""
+    """Build source context and citation metadata without presenting excerpts as answers."""
     formatted = []
     references = []
     for record in records:
@@ -36,24 +24,28 @@ def _scripture_payload(records, kind):
                 f"Qur'an {record.get('surah_number', '')}:{record.get('ayah', '')}"
             )
             details = (
-                f"📖 {record.get('surah')} ({record.get('ayah')})\n"
-                f"{record.get('text')}\n"
+                f"Qur'an {record.get('surah')} ({record.get('ayah')}): "
+                f"{record.get('text', '')}"
             )
             wording = record.get("text_type", "excerpt_or_paraphrase")
-            attribution = record.get("translation_attribution", "Translator not recorded")
+            attribution = record.get(
+                "translation_attribution", "Translator not recorded"
+            )
         else:
             label = record.get("reference") or (
                 f"{record.get('book', 'Hadith')} {record.get('number', '')}"
             )
             details = (
-                f"📜 {record.get('book')} ({record.get('number')})\n"
-                f"{record.get('text')}\n"
+                f"{record.get('book')} ({record.get('number')}): "
+                f"{record.get('text', '')}"
             )
             wording = record.get("text_type", "paraphrase")
-            attribution = record.get("wording_status", "Wording status not recorded")
+            attribution = record.get(
+                "wording_status", "Wording status not recorded"
+            )
 
         formatted.append(
-            details + f"\nWording: {wording}. {attribution}"
+            f"{details}\nWording: {wording}. {attribution}\nReference: {label}"
         )
         references.append({
             "label": label,
@@ -65,7 +57,7 @@ def _scripture_payload(records, kind):
 
     return "\n\n".join(formatted), references
 
- 
+
 def _save_chat_history(user_id, question, answer, intent="knowledge"):
     """Persist every completed assistant turn for the authenticated user."""
     conn = get_connection(DB_PATH)
@@ -89,188 +81,146 @@ def _save_chat_history(user_id, question, answer, intent="knowledge"):
         conn.close()
 
 
+def _dedupe_references(references):
+    seen = set()
+    unique = []
+    for reference in references:
+        label = str(reference.get("label") or "").strip()
+        if not label or label.lower() in seen:
+            continue
+        seen.add(label.lower())
+        unique.append(reference)
+    return unique
+
+
 def process_chat(user_msg, current_user):
-
-    # =========================
-    # Query Rewrite
-    # =========================
-
     user_msg = rewrite_query(user_msg)
-
-    # =========================
-    # Greeting
-    # =========================
+    user_id = current_user["id"]
 
     greeting = handle_greeting(user_msg)
-
     if greeting:
-        _save_chat_history(current_user["id"], user_msg, greeting, "greeting")
+        _save_chat_history(user_id, user_msg, greeting, "greeting")
         return {
             "reply": greeting,
             "related_topics": [],
             "references": [],
             "confidence": "100%",
-            "source": "Greeting Engine"
+            "source": "Greeting Engine",
         }
 
-    # =========================
-    # Quran Search
-    # =========================
+    logger.info("Question: %s", user_msg)
+    session_id = str(user_id)
 
-    quran_results = search_quran(user_msg)
-
-    if quran_results:
-        reply, references = _scripture_payload(quran_results, "quran")
-        _save_chat_history(current_user["id"], user_msg, reply, "quran")
-        return {
-            "reply": reply,
-            "related_topics": [],
-            "references": references,
-            "confidence": "Retrieved source match; not a correctness probability",
-            "source": "Local Quran excerpt dataset"
-        }
-
-    # =========================
-    # Hadith Search
-    # =========================
-
-    hadith_results = search_hadith(user_msg)
-
-    if hadith_results:
-        reply, references = _scripture_payload(hadith_results, "hadith")
-        _save_chat_history(current_user["id"], user_msg, reply, "hadith")
-        return {
-            "reply": reply,
-            "related_topics": [],
-            "references": references,
-            "confidence": "Retrieved source match; not an authenticity grade",
-            "source": "Local Hadith summary dataset"
-        }
-
-    # =========================
-    # Logging
-    # =========================
-
-    logger.info(f"Question : {user_msg}")
-
-    session_id = str(current_user["id"])
-
-    # =========================
-    # Follow-up Detection
-    # =========================
-
-    follow_up_patterns = [
+    follow_up_patterns = (
         r"^how many", r"^why", r"^how", r"^when", r"^where",
         r"^tell me more", r"^explain more", r"^what about",
         r"^its", r"^it's", r"^their", r"^them", r"^that",
-        r"^this", r"^those", r"^these"
-    ]
-
+        r"^this", r"^those", r"^these",
+    )
     is_follow_up = any(
         re.match(pattern, user_msg.lower())
         for pattern in follow_up_patterns
     )
 
-    # =========================
-    # Retrieval
-    # =========================
-
+    # Gather all relevant evidence first. Scripture hits supplement, rather than
+    # short-circuit, the explanatory knowledge-base answer.
     retrieval = retrieve_context(
-        user_msg,
-        session_id,
-        is_follow_up=is_follow_up,
-    )
-
-    context = retrieval.get("context", "")
-    related = retrieval.get("related", [])
+        user_msg, session_id, is_follow_up=is_follow_up
+    ) or {}
+    context_parts = [retrieval.get("context") or ""]
+    references = list(retrieval.get("references") or [])
+    related = retrieval.get("related") or []
     topic = retrieval.get("topic")
+    reference_text = retrieval.get("reference_text") or ""
 
-    # =========================
-    # No Knowledge Found
-    # =========================
-
-    if not context:
-        reply = (
-            "Sorry, I couldn't find authentic Islamic knowledge "
-            "related to your question."
+    quran_results = search_quran(user_msg) or []
+    if quran_results:
+        scripture_context, scripture_refs = _scripture_payload(
+            quran_results, "quran"
         )
-        _save_chat_history(current_user["id"], user_msg, reply, "abstention")
-        return {
-            "reply": reply,
-            "related_topics": [],
-            "references": [],
-            "confidence": "20%",
-            "source": "Knowledge Base"
-        }
+        context_parts.append(scripture_context)
+        references.extend(scripture_refs)
 
-    # =========================
-    # Context Validation
-    # =========================
+    hadith_results = search_hadith(user_msg) or []
+    if hadith_results:
+        scripture_context, scripture_refs = _scripture_payload(
+            hadith_results, "hadith"
+        )
+        context_parts.append(scripture_context)
+        references.extend(scripture_refs)
+
+    if reference_text:
+        references.extend(
+            {"label": item.strip(), "type": "knowledge"}
+            for item in reference_text.split(";")
+            if item.strip()
+        )
+
+    context = "\n\n".join(part for part in context_parts if part.strip())
 
     if not has_enough_context(context):
         reply = (
-            "Sorry, I couldn't find enough authentic "
-            "Islamic evidence to answer this question."
+            "Sorry, I couldn't find enough authentic Islamic evidence "
+            "to answer this question reliably."
         )
-        _save_chat_history(current_user["id"], user_msg, reply, "abstention")
+        _save_chat_history(user_id, user_msg, reply, "abstention")
         return {
             "reply": reply,
             "related_topics": related,
             "references": [],
-            "confidence": "20%",
-            "source": "Knowledge Base"
+            "confidence": "Insufficient evidence",
+            "source": "Knowledge Base and scripture search",
         }
 
-    # =========================
-    # Prompt Engineering
-    # =========================
-
     prompt = build_prompt(user_msg, context)
-
-    # =========================
-    # AI Response
-    # =========================
-
-    reply = ask_groq(prompt)
-
-    # =========================
-    # Hallucination / Safety Guard
-    # =========================
-
-    if not validate_response(reply):
+    try:
+        reply = ask_groq(prompt)
+    except Exception:
+        logger.exception("Answer generation failed")
         reply = (
-            "Sorry, I couldn't verify this response "
-            "from authentic Islamic sources."
+            "I found relevant Islamic sources, but could not generate an "
+            "answer right now. Please try again shortly."
+        )
+        _save_chat_history(user_id, user_msg, reply, "generation_error")
+        return {
+            "reply": reply,
+            "related_topics": related,
+            "references": _dedupe_references(references),
+            "confidence": "Answer generation unavailable",
+            "source": topic or "Retrieved Islamic sources",
+        }
+
+    if not isinstance(reply, str) or not reply.strip() or not validate_response(reply):
+        reply = (
+            "I found relevant sources, but could not safely verify the generated "
+            "answer. Please consult the cited sources directly."
         )
 
-    logger.info(f"Answer : {reply}")
+    references = _dedupe_references(references)
+    # Keep a compact, explicit source summary even if the model forgets to repeat
+    # a citation in its prose. The frontend renders these as source cards.
+    if not references and topic:
+        from services.citation_service import get_reference
+        reference_text = get_reference(topic)
+        if reference_text:
+            references = [
+                {"label": item.strip(), "type": "knowledge"}
+                for item in reference_text.split(";")
+                if item.strip()
+            ]
 
-    # =========================
-    # Citation
-    # =========================
-
-    reference = get_reference(topic) if topic else ""
-
-    # =========================
-    # Confidence
-    # =========================
-
+    logger.info("Answer generated for topic: %s", topic or "scripture retrieval")
     confidence = calculate_confidence(context)
-
-    # =========================
-    # Save Chat History
-    # =========================
-
-    _save_chat_history(current_user["id"], user_msg, reply, "knowledge")
-
-    # =========================
-    # Final Response
-    # =========================
+    _save_chat_history(user_id, user_msg, reply, "knowledge")
 
     return {
         "reply": reply,
         "related_topics": related,
-        "reference": reference,
+        "references": references,
+        "reference": reference_text or (references[0] if len(references) == 1 else ""),
         "confidence": confidence,
-        "source": context[:150]
+        "source": topic or (
+            "Qur'an and Hadith datasets" if quran_results or hadith_results
+            else "Retrieved Islamic knowledge"
+        ),
     }
