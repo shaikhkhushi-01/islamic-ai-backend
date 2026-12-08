@@ -93,6 +93,13 @@ def build_index():
                 """
             )
             rows = [(*row, "") for row in cursor.fetchall()]
+    except Exception as exc:
+        message = str(exc).lower()
+        if "no such table: knowledge" in message or (
+            "knowledge" in message and "does not exist" in message
+        ):
+            return None, []
+        raise
     finally:
         conn.close()
 
