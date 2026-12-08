@@ -68,13 +68,31 @@ def build_index():
     conn = get_connection(DB_PATH)
     try:
         cursor = conn.cursor()
-        cursor.execute(
-            """
-            SELECT topic, detailed_content, content, reference
-            FROM knowledge
-            """
-        )
-        rows = cursor.fetchall()
+        try:
+            cursor.execute(
+                """
+                SELECT topic, detailed_content, content, reference
+                FROM knowledge
+                """
+            )
+            rows = cursor.fetchall()
+        except Exception as exc:
+            # Keep compatibility with older/local SQLite fixtures created
+            # before the knowledge.reference column was introduced.
+            message = str(exc).lower()
+            missing_reference = (
+                "reference" in message
+                and ("no such column" in message or "does not exist" in message)
+            )
+            if not missing_reference:
+                raise
+            cursor.execute(
+                """
+                SELECT topic, detailed_content, content
+                FROM knowledge
+                """
+            )
+            rows = [(*row, "") for row in cursor.fetchall()]
     finally:
         conn.close()
 
