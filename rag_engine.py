@@ -1,6 +1,4 @@
-import sqlite3
-
-from database import DB_PATH
+from database import DB_PATH, get_connection
 from services.text_matching import normalize_text, relevance_score, tokenize
 
 
@@ -65,15 +63,14 @@ def calculate_score(query, text):
 
 
 def build_index():
-    conn = sqlite3.connect(DB_PATH)
+    # Use the shared database adapter; direct sqlite3.connect bypasses
+    # DATABASE_URL and reads an empty ephemeral SQLite file on hosted Postgres.
+    conn = get_connection(DB_PATH)
     try:
         cursor = conn.cursor()
-        # Older/local test databases may not have a reference column.
-        columns = {row[1] for row in cursor.execute("PRAGMA table_info(knowledge)")}
-        reference_expr = "reference" if "reference" in columns else "''"
         cursor.execute(
-            f"""
-            SELECT topic, detailed_content, content, {reference_expr}
+            """
+            SELECT topic, detailed_content, content, reference
             FROM knowledge
             """
         )
