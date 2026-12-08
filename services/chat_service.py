@@ -187,16 +187,20 @@ def process_chat(user_msg, current_user):
         reply = ask_groq(prompt)
     except Exception:
         logger.exception("Answer generation failed")
+        # Preserve the retrieved evidence when the model provider is unavailable.
+        # This is explicitly labelled as source material, not presented as a
+        # generated explanation or verbatim translation.
         reply = (
-            "I found relevant Islamic sources, but could not generate an "
-            "answer right now. Please try again shortly."
+            "I found these relevant source excerpts, but answer generation is "
+            "temporarily unavailable. The wording and attribution notes below "
+            "are part of the retrieved source records.\n\n" + context
         )
-        _save_chat_history(user_id, user_msg, reply, "generation_error")
+        _save_chat_history(user_id, user_msg, reply, "source_fallback")
         return {
             "reply": reply,
             "related_topics": related,
             "references": _dedupe_references(references),
-            "confidence": "Answer generation unavailable",
+            "confidence": "Source retrieved; explanation generation unavailable",
             "source": topic or "Retrieved Islamic sources",
         }
 
