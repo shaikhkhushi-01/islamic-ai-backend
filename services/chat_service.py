@@ -7,6 +7,7 @@ from hadith_engine import search_hadith
 from quran_engine import search_quran
 from services.query_service import rewrite_query
 from services.confidence_service import calculate_confidence
+from services.citation_service import get_reference
 from services.context_service import has_enough_context
 from services.safety_service import validate_response
 from services.retrieval_service import retrieve_context
@@ -82,14 +83,23 @@ def _save_chat_history(user_id, question, answer, intent="knowledge"):
 
 
 def _dedupe_references(references):
-    seen = set()
+    positions = {}
     unique = []
     for reference in references:
         label = str(reference.get("label") or "").strip()
-        if not label or label.lower() in seen:
+        if not label:
             continue
-        seen.add(label.lower())
-        unique.append(reference)
+        key = label.casefold()
+        if key not in positions:
+            positions[key] = len(unique)
+            unique.append(reference)
+            continue
+        # Prefer a direct scripture record with a source URL over a plain
+        # topic-reference string so the UI retains its open-source link.
+        index = positions[key]
+        existing = unique[index]
+        if reference.get("url") and not existing.get("url"):
+            unique[index] = reference
     return unique
 
 
@@ -160,8 +170,8 @@ def process_chat(user_msg, current_user):
 
     if not has_enough_context(context):
         reply = (
-            "Sorry, I couldn't find enough authentic Islamic evidence "
-            "to answer this question reliably."
+            "Sorry, I couldn't find authentic Islamic knowledge "
+            "or enough supporting evidence to answer this question reliably."
         )
         _save_chat_history(user_id, user_msg, reply, "abstention")
         return {
