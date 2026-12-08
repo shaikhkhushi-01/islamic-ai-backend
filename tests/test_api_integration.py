@@ -169,18 +169,24 @@ def test_history_is_scoped_to_authenticated_user_and_can_be_cleared(monkeypatch,
 
         first_history = client.get("/history", headers=first_headers)
         assert first_history.status_code == 200
-        assert first_history.json()["history"] == [
-            {"question": "first question", "answer": "first answer"}
-        ]
+        first_entries = first_history.json()["history"]
+        assert len(first_entries) == 1
+        assert first_entries[0]["question"] == "first question"
+        assert first_entries[0]["answer"] == "first answer"
+        assert first_entries[0]["id"]
+        assert first_entries[0]["created_at"] == "2026-01-01"
 
         cleared = client.delete("/clear", headers=first_headers)
         assert cleared.status_code == 200
         assert cleared.json()["message"] == "Chat cleared successfully"
 
         assert client.get("/history", headers=first_headers).json()["history"] == []
-        assert client.get("/history", headers=second_headers).json()["history"] == [
-            {"question": "second question", "answer": "second answer"}
-        ]
+        second_entries = client.get("/history", headers=second_headers).json()["history"]
+        assert len(second_entries) == 1
+        assert second_entries[0]["question"] == "second question"
+        assert second_entries[0]["answer"] == "second answer"
+        assert second_entries[0]["id"]
+        assert second_entries[0]["created_at"] == "2026-01-01"
 
 
 def test_feedback_requires_auth_and_is_saved_for_current_user(monkeypatch, tmp_path):
