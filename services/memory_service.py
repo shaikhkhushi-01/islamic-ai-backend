@@ -2,10 +2,18 @@ from difflib import get_close_matches
 
 import database
 
+# Compatibility alias for existing tests and callers that patch this symbol.
+DB_PATH = database.DB_PATH
+_INITIAL_DB_PATH = DB_PATH
+
+def _connection():
+    path = DB_PATH if DB_PATH != _INITIAL_DB_PATH else database.DB_PATH
+    return database.get_connection(path)
+
 
 def save_memory(session_id, topic):
 
-    conn = database.get_connection(database.DB_PATH)
+    conn = _connection()
     cursor = conn.cursor()
 
     cursor.execute(
@@ -30,7 +38,7 @@ def save_memory(session_id, topic):
 
 def get_memory(session_id):
 
-    conn = database.get_connection(database.DB_PATH)
+    conn = _connection()
 
     cursor = conn.cursor()
 
@@ -55,7 +63,7 @@ def get_memory(session_id):
 
 def get_related_topics(current_topic):
 
-    conn = database.get_connection(database.DB_PATH)
+    conn = _connection()
 
     cursor = conn.cursor()
 
