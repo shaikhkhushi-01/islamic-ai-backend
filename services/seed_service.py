@@ -6,31 +6,28 @@ def seed_data():
     """Insert starter knowledge and optionally bootstrap an admin account.
 
     Existing admin credentials are never overwritten during application startup.
-    To create the first admin on a fresh database, set ADMIN_EMAIL,
-    ADMIN_USERNAME, and ADMIN_PASSWORD in the deployment environment.
+    The curated prayer entry is refreshed so older short seed rows cannot keep
+    production retrieval below its minimum evidence threshold.
     """
     conn = get_connection(DB_PATH)
     try:
         cursor = conn.cursor()
 
         data = [
-            ("prayer", "🕌 Salah is one of the Five Pillars of Islam.", "knowledge",
-             """🕌 WHY WE PRAY (SALAH)
+            ("prayer", "🕌 Muslims are commanded to establish prayer at appointed times.", "knowledge",
+             """🕌 WHY DO MUSLIMS PRAY FIVE TIMES A DAY?
 
-Salah is a direct connection between a servant and Allah.
+The five daily salah are an obligation taught by Allah and His Messenger ﷺ. The Qur'an says that prayer is prescribed for believers at appointed times (Qur'an 4:103), and commands: “Establish prayer for My remembrance” (Qur'an 20:14).
 
-📖 Quran (29:45):
-"Indeed, prayer prevents immorality and wrongdoing."
+Salah gives the day a regular rhythm of worship and remembrance. Muslims pause their daily activities to express gratitude, seek Allah's guidance and forgiveness, renew their relationship with Him, and practise humility and discipline. The Qur'an also says that prayer helps restrain immorality and wrongdoing (Qur'an 29:45).
 
-The Prophet ﷺ said:
-"The first matter that the slave will be brought to account for on the Day of Judgment is the prayer."
+The five daily prayers were prescribed during the Night Journey and Ascension. The well-known narration describes the original prescription of fifty prayers being reduced to five, while retaining the reward of fifty (Sahih al-Bukhari 349; Sahih Muslim 162a).
 
-✨ Practical Advice:
-Pray slowly, understand meanings, and treat it like a meeting with Allah.
+The Prophet ﷺ also compared the five daily prayers to bathing in a river five times a day, illustrating how regular prayer cleanses a person from sins (Sahih al-Bukhari 528; Sahih Muslim 667).
 
-🤲 Remember:
-Prayer is not a burden — it is spiritual oxygen.
-"""),
+In short: Muslims pray five times because Allah commanded it, and because regular salah nurtures remembrance, gratitude, spiritual discipline, and closeness to Allah. These are explanations of its wisdom; the primary reason remains obedience and worship of Allah.
+""",
+             "Qur'an 4:103; Qur'an 20:14; Qur'an 29:45; Sahih al-Bukhari 349, 528; Sahih Muslim 162a, 667"),
             ("zakat", "💰 Zakat is 2.5% of yearly savings given to the needy.", "knowledge"),
             ("fasting", "🌙 Fasting in Ramadan teaches patience and self-control.", "knowledge"),
             ("hajj", "🕋 Hajj is pilgrimage to Makkah, required once if financially able.", "knowledge"),
@@ -113,13 +110,32 @@ These summaries are paraphrases, not verbatim translations.
 
         for item in data:
             topic, content, type_ = item[:3]
-            detailed = item[3] if len(item) == 4 else None
+            detailed = item[3] if len(item) >= 4 else None
+            reference = item[4] if len(item) >= 5 else None
             cursor.execute("SELECT id FROM knowledge WHERE topic=?", (topic,))
-            if not cursor.fetchone():
+            existing = cursor.fetchone()
+
+            if topic == "prayer":
+                if existing:
+                    cursor.execute(
+                        """UPDATE knowledge
+                           SET content=?, type=?, detailed_content=?, reference=?
+                           WHERE topic=?""",
+                        (content, type_, detailed, reference, topic),
+                    )
+                else:
+                    cursor.execute(
+                        """INSERT INTO knowledge
+                           (topic, content, type, detailed_content, reference)
+                           VALUES (?, ?, ?, ?, ?)""",
+                        (topic, content, type_, detailed, reference),
+                    )
+            elif not existing:
                 cursor.execute(
-                    """INSERT INTO knowledge (topic, content, type, detailed_content)
-                       VALUES (?, ?, ?, ?)""",
-                    (topic, content, type_, detailed),
+                    """INSERT INTO knowledge
+                       (topic, content, type, detailed_content, reference)
+                       VALUES (?, ?, ?, ?, ?)""",
+                    (topic, content, type_, detailed, reference),
                 )
 
         # Never reset or replace credentials for an existing account at startup.
