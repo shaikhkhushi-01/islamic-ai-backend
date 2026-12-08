@@ -38,7 +38,7 @@ In short, Ramadan fasting is worship and obedience to Allah, with taqwa as its s
 
 def refresh_core_knowledge():
     """Upsert curated core entries without touching unrelated knowledge rows."""
-    conn = database.get_connection(database.DB_PATH)
+    database.init_db()\n    conn = database.get_connection(database.DB_PATH)
     try:
         cursor = conn.cursor()
         for topic, item in CORE_KNOWLEDGE.items():
