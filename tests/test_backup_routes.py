@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 os.environ.setdefault("SECRET_KEY", "backup-route-test-only-secret")
 
 import main
-from auth import require_admin
+from auth import get_current_user, require_admin
 
 
 TABLES = ("users", "chat_history", "feedback", "knowledge", "chat_memory")
@@ -53,8 +53,10 @@ def test_admin_backup_returns_integrity_checked_snapshot_and_preserves_source(cl
 
 
 def test_backup_requires_admin_role(client):
-    main.app.dependency_overrides[require_admin] = lambda: {"id": 2, "role": "user"}
+    main.app.dependency_overrides.pop(require_admin, None)
+    main.app.dependency_overrides[get_current_user] = lambda: {"id": 2, "role": "user"}
     response = client.get("/admin/backup/sqlite")
+    main.app.dependency_overrides.pop(get_current_user, None)
     assert response.status_code == 403
 
 
