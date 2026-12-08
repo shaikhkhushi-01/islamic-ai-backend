@@ -68,17 +68,16 @@ def build_index():
         if not body:
             continue
 
+        # Keep topic metadata separate from the returned evidence text.
+        # The topic is still included during scoring so topic-only queries
+        # can match without polluting the answer with a duplicate topic line.
         body = str(body)
-        # Include the topic in the searchable text. Previously only the body
-        # was scored, so short records could not match their own topic.
-        searchable_text = f"{topic or ''}\n{body}"
-        for start in range(0, len(searchable_text), chunk_size):
-            chunk = searchable_text[start:start + chunk_size].strip()
+        for start in range(0, len(body), chunk_size):
+            chunk = body[start:start + chunk_size].strip()
             if chunk:
                 chunks.append({"topic": topic, "text": chunk})
 
     return None, chunks
-
 
 def initialize_rag():
     global index, texts
@@ -97,7 +96,8 @@ def semantic_search(query, top_k=3, min_score=28.0):
 
     scored_results = []
     for item in texts:
-        score = calculate_score(query, item["text"])
+        searchable_text = f"{item.get('topic') or ''}\\n{item['text']}"
+        score = calculate_score(query, searchable_text)
         if score >= min_score:
             scored_results.append((score, item))
 
