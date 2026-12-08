@@ -38,13 +38,26 @@ def search_database(user_msg, session_id, allow_memory_fallback=False):
     conn = get_connection(DB_PATH)
     try:
         cursor = conn.cursor()
-        cursor.execute(
-            """
-            SELECT topic, content, detailed_content, reference
-            FROM knowledge
-            """
-        )
-        rows = cursor.fetchall()
+        try:
+            cursor.execute(
+                """
+                SELECT topic, content, detailed_content, reference
+                FROM knowledge
+                """
+            )
+            rows = cursor.fetchall()
+        except Exception as exc:
+            # Scripture retrieval can still answer when an isolated or newly
+            # provisioned database has not yet created the knowledge table.
+            message = str(exc).lower()
+            if "no such table: knowledge" in message or (
+                "knowledge" in message and "does not exist" in message
+            ):
+                return {
+                    "topic": None, "text": "", "related": [],
+                    "reference": "", "references": [],
+                }
+            raise
 
         if not rows:
             return {
