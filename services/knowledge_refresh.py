@@ -1,5 +1,5 @@
 """Curated, repeatable knowledge refresh for core Islamic practices."""
-from database import DB_PATH, get_connection
+import database
 
 
 CORE_KNOWLEDGE = {
@@ -38,7 +38,7 @@ In short, Ramadan fasting is worship and obedience to Allah, with taqwa as its s
 
 def refresh_core_knowledge():
     """Upsert curated core entries without touching unrelated knowledge rows."""
-    conn = get_connection(DB_PATH)
+    conn = database.get_connection(database.DB_PATH)
     try:
         cursor = conn.cursor()
         for topic, item in CORE_KNOWLEDGE.items():
