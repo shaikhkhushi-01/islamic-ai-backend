@@ -207,17 +207,16 @@ def process_chat(user_msg, current_user):
         )
 
     references = _dedupe_references(references)
-    # Keep a compact, explicit source summary even if the model forgets to repeat
-    # a citation in its prose. The frontend renders these as source cards.
-    if not references and topic:
-        from services.citation_service import get_reference
+    # Preserve the legacy single-reference field for older clients while also
+    # returning structured source cards to the current frontend.
+    if not reference_text and topic:
         reference_text = get_reference(topic)
-        if reference_text:
-            references = [
-                {"label": item.strip(), "type": "knowledge"}
-                for item in reference_text.split(";")
-                if item.strip()
-            ]
+    if not references and reference_text:
+        references = [
+            {"label": item.strip(), "type": "knowledge"}
+            for item in reference_text.split(";")
+            if item.strip()
+        ]
 
     logger.info("Answer generated for topic: %s", topic or "scripture retrieval")
     confidence = calculate_confidence(context)
