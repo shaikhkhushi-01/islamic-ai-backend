@@ -104,12 +104,12 @@ def test_login_to_mocked_groq_chat_and_history_flow(monkeypatch, tmp_path):
 
         history = client.get("/history", headers=headers)
         assert history.status_code == 200
-        assert history.json()["history"] == [
-            {
-                "question": "How can I practice patience?",
-                "answer": "A mocked Groq answer grounded in the supplied context.",
-            }
-        ]
+        entries = history.json()["history"]
+        assert len(entries) == 1
+        assert entries[0]["question"] == "How can I practice patience?"
+        assert entries[0]["answer"] == "A mocked Groq answer grounded in the supplied context."
+        assert entries[0]["id"]
+        assert entries[0]["created_at"]
 
 
 def test_groq_client_request_uses_configured_model_and_returns_content(monkeypatch):

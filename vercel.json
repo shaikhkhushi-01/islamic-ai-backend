@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://islamic-ai-backend-b4z6.onrender.com/:path*"
+    }
+  ]
+}

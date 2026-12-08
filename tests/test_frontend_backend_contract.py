@@ -16,7 +16,7 @@ BACKEND_ORIGIN = "https://islamic-ai-backend-b4z6.onrender.com"
 def test_chat_frontend_targets_render_backend_and_sends_bearer_json():
     html = (ROOT / "index.html").read_text(encoding="utf-8")
 
-    assert BACKEND_ORIGIN in html
+    assert 'const API_URL = "/api";' in html
     assert 'fetch(\n                `\u0024{API_URL}/chat`' in html
     assert '"Content-Type":' in html
     assert '"application/json"' in html
@@ -37,12 +37,23 @@ def test_chat_frontend_renders_structured_scripture_references():
 def test_login_frontend_matches_register_and_login_api_contract():
     html = (ROOT / "login.html").read_text(encoding="utf-8")
 
-    assert BACKEND_ORIGIN in html
+    assert 'const API_URL = "/api";' in html
     assert 'fetch(API_URL + "/register"' in html
     assert 'fetch(API_URL + "/login"' in html
     assert 'body.set("username", email)' in html
     assert 'body.set("password", password)' in html
     assert 'localStorage.setItem("token", data.access_token)' in html
+
+
+def test_chat_history_export_is_per_account_json_download():
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+
+    assert 'onclick="downloadMyHistory()"' in html
+    assert 'function downloadMyHistory()' in html
+    assert 'format: "islamic-ai-chat-history"' in html
+    assert "history: historyEntries.map" in html
+    assert "if (token) {\n    loadHistory(false);\n}" in html
+    assert 'link.download = "islamic-ai-chat-history-backup.json"' in html
 
 
 def test_production_frontend_origin_passes_chat_cors_preflight():
@@ -67,3 +78,13 @@ def test_health_endpoint_contract():
 
     assert response.status_code == 200
     assert response.json() == {"status": "healthy"}
+
+
+def test_vercel_api_rewrite_targets_render_backend():
+    import json
+
+    config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
+    assert config["rewrites"] == [{
+        "source": "/api/:path*",
+        "destination": f"{BACKEND_ORIGIN}/:path*",
+    }]

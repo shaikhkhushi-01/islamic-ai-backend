@@ -66,7 +66,9 @@ def test_greeting_and_scripture_chat_replies_are_saved_to_history(monkeypatch, t
 
         history = client.get("/history", headers=headers)
         assert history.status_code == 200, history.text
-        assert history.json()["history"] == [
-            {"question": "hello", "answer": greeting.json()["reply"]},
-            {"question": "patience", "answer": scripture.json()["reply"]},
+        entries = history.json()["history"]
+        assert [entry["question"] for entry in entries] == ["hello", "patience"]
+        assert [entry["answer"] for entry in entries] == [
+            greeting.json()["reply"], scripture.json()["reply"]
         ]
+        assert all(entry["id"] and entry["created_at"] for entry in entries)
