@@ -2,21 +2,19 @@ from services.search_service import search_database
 from rag_engine import semantic_search
 
 
-def _expand_query(query):
-    """Add explicit Islamic-practice concepts when the question names them."""
+def _concept_query(query):
     value = (query or "").lower()
-    concepts = []
     if any(term in value for term in ("pray", "prayer", "salah", "salat", "namaz")):
-        concepts.append("prayer salah worship appointed times")
+        return "prayer salah worship appointed times"
     if any(term in value for term in ("fast", "fasting", "ramadan", "ramazan", "roza", "sawm")):
-        concepts.append("fasting Ramadan taqwa self-restraint")
+        return "fasting Ramadan taqwa self-restraint"
     if any(term in value for term in ("charity", "donate", "donation", "sadaqah", "zakat")):
-        concepts.append("charity giving zakat sadaqah")
-    return " ".join([query or "", *concepts])
+        return "charity giving zakat sadaqah"
+    return ""
 
 
 def retrieve_context(user_msg, session_id, is_follow_up=False):
-    """Try primary database matching, then lexical RAG if its evidence is weak."""
+    """Use semantic fallback whenever direct retrieval lacks substantive evidence."""
     result = search_database(
         user_msg,
         session_id,
@@ -27,10 +25,14 @@ def retrieve_context(user_msg, session_id, is_follow_up=False):
     related = result.get("related") or []
     topic = result.get("topic")
 
-    # Do not let a short/weak topic hit suppress a potentially stronger RAG hit.
     from services.context_service import has_enough_context
     if not has_enough_context(context):
-        matches = semantic_search(_expand_query(user_msg))
+        matches = semantic_search(user_msg) or []
+        if not matches:
+            concept_query = _concept_query(user_msg)
+            if concept_query:
+                matches = semantic_search(concept_query) or []
+
         if matches:
             parts = []
             for item in matches:
