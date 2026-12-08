@@ -1895,6 +1895,11 @@ window.addEventListener(
     }
 );
 
+// Load saved conversations as soon as an authenticated chat page opens.
+if (token) {
+    loadHistory(false);
+}
+
 </script>
 
 </body>
