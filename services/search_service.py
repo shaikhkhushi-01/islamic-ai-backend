@@ -10,11 +10,7 @@ from services.memory_service import (
 
 
 def find_best_match(user_msg, topics):
-    """Match normalized topic tokens, never raw substrings.
-
-    Token normalization handles aliases such as tawakkul -> trust while
-    preventing the topic "islam" from matching the word "islamic".
-    """
+    """Match normalized topic tokens, never raw substrings."""
     query_tokens = set(tokenize(user_msg))
     candidates = []
     for topic in topics:
@@ -27,10 +23,18 @@ def find_best_match(user_msg, topics):
     return candidates[0][2]
 
 
+def _knowledge_references(reference_text):
+    if not reference_text:
+        return []
+    return [
+        {"label": item.strip(), "type": "knowledge"}
+        for item in str(reference_text).split(";")
+        if item.strip()
+    ]
+
+
 def search_database(user_msg, session_id, allow_memory_fallback=False):
-    # Use the shared adapter so hosted PostgreSQL (DATABASE_URL) and local
-    # SQLite follow the same database instead of silently opening a new
-    # empty SQLite file on Render.
+    # Use the shared adapter so hosted PostgreSQL and local SQLite read the same DB.
     conn = get_connection(DB_PATH)
     try:
         cursor = conn.cursor()
@@ -43,13 +47,17 @@ def search_database(user_msg, session_id, allow_memory_fallback=False):
         rows = cursor.fetchall()
 
         if not rows:
-            return {"topic": None, "text": "", "related": []}
+            return {
+                "topic": None, "text": "", "related": [],
+                "reference": "", "references": [],
+            }
 
         results = [
             {
                 "topic": topic,
                 "content": content,
                 "detailed": detailed,
+                "detailed_content": detailed,
                 "reference": reference,
             }
             for topic, content, detailed, reference in rows
@@ -58,8 +66,6 @@ def search_database(user_msg, session_id, allow_memory_fallback=False):
         topics = [row[0] for row in rows]
         best_topic = find_best_match(user_msg, topics)
 
-        # A fuzzy-ranked fallback is allowed only when the relevance scorer
-        # found sufficient lexical evidence (rank_results enforces its threshold).
         if not best_topic and ranked_results:
             best_topic = ranked_results[0].get("topic")
 
@@ -71,34 +77,26 @@ def search_database(user_msg, session_id, allow_memory_fallback=False):
                 save_memory(session_id, topic)
                 reply = detailed if detailed else (content or "")
                 if reference:
-                    reply += f"\\n\\n📖 Reference: {reference}"
+                    reply += f"\n\n📖 Reference: {reference}"
 
                 emotion = detect_emotion(user_msg)
                 if emotion == "sad":
-                    reply += (
-                        "\\n\\n🤲 Dua: Allahumma inni a'udhu bika "
-                        "minal-hammi wal-hazan."
-                    )
+                    reply += "\n\n🤲 Dua: Allahumma inni a'udhu bika minal-hammi wal-hazan."
                 elif emotion == "anxiety":
-                    reply += "\\n\\n📿 Zikr: Hasbunallahu wa ni'mal wakeel."
+                    reply += "\n\n📿 Zikr: Hasbunallahu wa ni'mal wakeel."
                 elif emotion == "guilt":
-                    reply += (
-                        "\\n\\n🕊 Tawbah: Say Astaghfirullah sincerely "
-                        "and turn back to Allah."
-                    )
+                    reply += "\n\n🕊 Tawbah: Say Astaghfirullah sincerely and turn back to Allah."
                 elif emotion == "anger":
-                    reply += (
-                        "\\n\\n📜 Reminder: Control anger and seek refuge "
-                        "in Allah."
-                    )
+                    reply += "\n\n📜 Reminder: Control anger and seek refuge in Allah."
 
                 return {
                     "topic": topic,
                     "text": reply,
                     "related": get_related_topics(topic),
+                    "reference": reference or "",
+                    "references": _knowledge_references(reference),
                 }
 
-        # Conversation memory is only valid for an explicit follow-up.
         if allow_memory_fallback:
             last_topic = get_memory(session_id)
             if last_topic:
@@ -115,10 +113,19 @@ def search_database(user_msg, session_id, allow_memory_fallback=False):
                     content, detailed, reference = row
                     reply = detailed if detailed else (content or "")
                     if reference:
-                        reply += f"\\n\\n📖 Reference: {reference}"
-                    return {"topic": last_topic, "text": reply, "related": []}
+                        reply += f"\n\n📖 Reference: {reference}"
+                    return {
+                        "topic": last_topic,
+                        "text": reply,
+                        "related": [],
+                        "reference": reference or "",
+                        "references": _knowledge_references(reference),
+                    }
 
-        return {"topic": None, "text": "", "related": []}
+        return {
+            "topic": None, "text": "", "related": [],
+            "reference": "", "references": [],
+        }
     finally:
         conn.close()
 
