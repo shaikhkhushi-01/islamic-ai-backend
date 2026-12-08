@@ -1,45 +1,43 @@
 from services.text_matching import relevance_score
 
-
-# A candidate must match a meaningful share of the user's normalized terms.
-# The same threshold is applied to the full knowledge record, not just its
-# short topic label.
 MIN_TOPIC_SCORE = 55.0
 MIN_TOPIC_COVERAGE = 0.5
 
 
+def _concept_queries(query: str):
+    value = (query or "").lower()
+    concepts = []
+    if any(term in value for term in ("pray", "prayer", "salah", "salat", "namaz")):
+        concepts.append("prayer salah worship appointed times")
+    if any(term in value for term in ("fast", "fasting", "ramadan", "ramazan", "roza", "sawm")):
+        concepts.append("fasting Ramadan taqwa self-restraint")
+    if any(term in value for term in ("charity", "donate", "donation", "sadaqah", "zakat")):
+        concepts.append("charity giving zakat sadaqah")
+    return [query or "", *concepts]
+
+
 def keyword_score(query: str, topic: str):
-    score, coverage = relevance_score(query, topic)
-    if coverage < MIN_TOPIC_COVERAGE:
+    scores = [relevance_score(candidate, topic) for candidate in _concept_queries(query)]
+    best_score, best_coverage = max(scores, key=lambda pair: pair[0])
+    if best_coverage < MIN_TOPIC_COVERAGE:
         return 0
-    return int(score)
+    return int(best_score)
 
 
 def _record_score(query: str, item: dict):
-    """Score a question against the complete knowledge record.
-
-    Topic-only matching misses natural-language questions (for example,
-    "Why do Muslims pray five times a day?" against a record titled "prayer").
-    Score the topic, summary, detailed evidence, and references together while
-    retaining a coverage gate so one generic shared word cannot select a row.
-    """
+    """Rank full evidence against original wording and separate concept expansions."""
     topic = item.get("topic") or ""
-    body = " ".join(
-        str(item.get(field) or "")
-        for field in ("content", "detailed", "detailed_content", "reference")
-    )
-    topic_score, topic_coverage = relevance_score(query, topic)
-    body_score, body_coverage = relevance_score(query, body)
-
-    # Exact/strong topic matches remain useful, but rich evidence can now
-    # retrieve a record even when its title uses different wording.
-    if topic_coverage >= MIN_TOPIC_COVERAGE and topic_score >= MIN_TOPIC_SCORE:
-        return topic_score
-
-    if body_coverage < MIN_TOPIC_COVERAGE or body_score < MIN_TOPIC_SCORE:
-        return 0
-
-    return body_score
+    body = " ".join(str(item.get(field) or "") for field in
+                    ("content", "detailed", "detailed_content", "reference"))
+    scores = []
+    for candidate in _concept_queries(query):
+        topic_score, topic_coverage = relevance_score(candidate, topic)
+        body_score, body_coverage = relevance_score(candidate, body)
+        if topic_coverage >= MIN_TOPIC_COVERAGE and topic_score >= MIN_TOPIC_SCORE:
+            scores.append(topic_score)
+        if body_coverage >= MIN_TOPIC_COVERAGE and body_score >= MIN_TOPIC_SCORE:
+            scores.append(body_score)
+    return max(scores, default=0)
 
 
 def rank_results(query, results):

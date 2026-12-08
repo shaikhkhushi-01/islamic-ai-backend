@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from database import init_db
 from services.seed_service import seed_data
+from services.knowledge_refresh import refresh_core_knowledge
 
 from routes.chat_routes import router as chat_router
 from routes.auth_routes import router as auth_router
@@ -18,6 +19,7 @@ from routes.backup_routes import router as backup_router
 async def lifespan(app: FastAPI):
     init_db()
     seed_data()
+    refresh_core_knowledge()
     yield
 
 

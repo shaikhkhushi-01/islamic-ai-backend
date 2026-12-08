@@ -43,10 +43,25 @@ class RetrievalIsolationTests(unittest.TestCase):
     @patch("services.retrieval_service.semantic_search")
     @patch("services.retrieval_service.search_database")
     def test_direct_topic_context_prevents_semantic_mixing(self, search, semantic):
-        search.return_value = {"topic": "Fasting", "text": "Fasting context", "related": []}
+        strong_context = (
+            "Fasting in Ramadan is prescribed to develop taqwa and patience. "
+            "The Qur'an explains this purpose in Qur'an 2:183."
+        )
+        search.return_value = {"topic": "Fasting", "text": strong_context, "related": []}
         result = retrieve_context("What is fasting?", "session-1")
-        self.assertEqual(result["context"], "Fasting context")
+        self.assertEqual(result["context"], strong_context)
         semantic.assert_not_called()
+
+    @patch("services.retrieval_service.semantic_search")
+    @patch("services.retrieval_service.search_database")
+    def test_semantic_fallback_replaces_weak_direct_context(self, search, semantic):
+        search.return_value = {"topic": "Fasting", "text": "Fasting context", "related": []}
+        semantic.return_value = [
+            {"topic": "Fasting", "text": "Fasting in Ramadan develops taqwa and patience according to Qur'an 2:183.", "reference": "Qur'an 2:183"}
+        ]
+        result = retrieve_context("What is the purpose of fasting in Ramadan?", "session-1")
+        self.assertIn("develops taqwa and patience", result["context"])
+        semantic.assert_called_once()
 
     @patch("services.retrieval_service.semantic_search")
     @patch("services.retrieval_service.search_database")
