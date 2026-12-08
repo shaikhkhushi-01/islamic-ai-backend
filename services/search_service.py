@@ -1,6 +1,4 @@
-import sqlite3
-
-from database import DB_PATH
+from database import DB_PATH, get_connection
 from ai_engine import detect_emotion
 from services.ranking_service import rank_results
 from services.text_matching import tokenize
@@ -30,7 +28,10 @@ def find_best_match(user_msg, topics):
 
 
 def search_database(user_msg, session_id, allow_memory_fallback=False):
-    conn = sqlite3.connect(DB_PATH)
+    # Use the shared adapter so hosted PostgreSQL (DATABASE_URL) and local
+    # SQLite follow the same database instead of silently opening a new
+    # empty SQLite file on Render.
+    conn = get_connection(DB_PATH)
     try:
         cursor = conn.cursor()
         cursor.execute(
@@ -70,24 +71,24 @@ def search_database(user_msg, session_id, allow_memory_fallback=False):
                 save_memory(session_id, topic)
                 reply = detailed if detailed else (content or "")
                 if reference:
-                    reply += f"\n\n📖 Reference: {reference}"
+                    reply += f"\\n\\n📖 Reference: {reference}"
 
                 emotion = detect_emotion(user_msg)
                 if emotion == "sad":
                     reply += (
-                        "\n\n🤲 Dua: Allahumma inni a'udhu bika "
+                        "\\n\\n🤲 Dua: Allahumma inni a'udhu bika "
                         "minal-hammi wal-hazan."
                     )
                 elif emotion == "anxiety":
-                    reply += "\n\n📿 Zikr: Hasbunallahu wa ni'mal wakeel."
+                    reply += "\\n\\n📿 Zikr: Hasbunallahu wa ni'mal wakeel."
                 elif emotion == "guilt":
                     reply += (
-                        "\n\n🕊 Tawbah: Say Astaghfirullah sincerely "
+                        "\\n\\n🕊 Tawbah: Say Astaghfirullah sincerely "
                         "and turn back to Allah."
                     )
                 elif emotion == "anger":
                     reply += (
-                        "\n\n📜 Reminder: Control anger and seek refuge "
+                        "\\n\\n📜 Reminder: Control anger and seek refuge "
                         "in Allah."
                     )
 
@@ -114,7 +115,7 @@ def search_database(user_msg, session_id, allow_memory_fallback=False):
                     content, detailed, reference = row
                     reply = detailed if detailed else (content or "")
                     if reference:
-                        reply += f"\n\n📖 Reference: {reference}"
+                        reply += f"\\n\\n📖 Reference: {reference}"
                     return {"topic": last_topic, "text": reply, "related": []}
 
         return {"topic": None, "text": "", "related": []}
@@ -123,7 +124,7 @@ def search_database(user_msg, session_id, allow_memory_fallback=False):
 
 
 def get_last_topic(session_id):
-    conn = sqlite3.connect(DB_PATH)
+    conn = get_connection(DB_PATH)
     try:
         cursor = conn.cursor()
         cursor.execute(
