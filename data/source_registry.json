@@ -39,18 +39,19 @@
       "publisher": "Quran Foundation",
       "source_url": "https://api-docs.quran.com/",
       "license_url": "https://api-docs.quran.com/legal/developer-terms/",
-      "rights_status": "restricted",
+      "rights_status": "permission_required",
       "allowed_uses": [
-        "API_access_for_compliant_end_user_application_subject_to_current_developer_terms"
+        "API_access_only_after_accepting_current_developer_terms_and_compliance_review"
       ],
       "prohibited_or_unconfirmed_uses": [
-        "redistributing_raw_api_data_as_dataset_or_data_feed",
-        "publishing_api_data_in_public_source_repository",
-        "offline_corpus_snapshot_without_separate_permission"
+        "bulk_corpus_ingestion",
+        "offline_persistent_corpus_snapshot",
+        "raw_api_data_redistribution",
+        "machine_learning_or_model_training_without_written_consent"
       ],
       "verification_status": "terms_reviewed_source_published",
       "reviewed_at": "2026-12-10",
-      "ingestion_gate": "Do not use as a bulk corpus source. API use is subject to developer terms, including sync requirements for websites and restrictions on raw data redistribution. Evaluate individual translation rights separately."
+      "ingestion_gate": "Not approved as a corpus snapshot source. Current terms limit storage/cache to one week unless expressly permitted, prohibit scraping/indexing outside API responses, and require written consent for machine-learning use. Use only for compliant live end-user API display if the project can satisfy all terms; seek written permission for any persistent research corpus or model-training use."
     },
     {
       "source_id": "quranenc-individual-translations",
@@ -72,7 +73,7 @@
       "rights_status": "permission_required",
       "verification_status": "access_and_offline_rights_not_obtained",
       "ingestion_gate": "Do not scrape or bulk-reproduce website collections. API access requires an API key; obtain explicit access and clarify local snapshot/index rights before ingesting any bulk corpus. Individual teaching excerpts are not blanket permission for corpus-scale copying.",
-      "evidence_note": "Sunnah.com states scraping and mass reproduction of entire collections are not permitted; it directs users to its API for snapshots, and its developer page says an offline dump is not yet available."
+      "evidence_note": "Sunnah.com prohibits scraping and mass reproduction of entire books/collections. It offers API access by key and says an offline dump is not yet available. The API is a possible route for compliant application access, not blanket permission for a local bulk corpus."
     },
     {
       "source_id": "hadeethenc-translated-prophetic-hadiths",
