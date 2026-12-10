@@ -1,8 +1,4 @@
-"""Read-only structural verifier for a Tanzil pipe-delimited Quran text snapshot.
-
-Does not establish provenance, recitation/canonical correctness, translation
-quality, scholarly approval, or permission for any use beyond recorded terms.
-"""
+"""Read-only structural verifier for a Tanzil pipe-delimited Quran text snapshot."""
 from __future__ import annotations
 import argparse, hashlib, json, re, sys
 from pathlib import Path
