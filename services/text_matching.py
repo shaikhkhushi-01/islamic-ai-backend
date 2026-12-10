@@ -70,6 +70,7 @@ ALIASES = {
     "trusting": "trust",
     "trusted": "trust",
     "sabr": "patience",
+    "patient": "patience",
     "shukr": "gratitude",
     "rahmah": "mercy",
     "rahma": "mercy",
