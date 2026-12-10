@@ -1,0 +1,42 @@
+{
+  "snapshot_id": "tanzil-quran-simple-1.1-user-upload-2026-12-10",
+  "source_id": "quran-tanzil-simple-1.1",
+  "source_name": "Tanzil Quran Text (Simple, Version 1.1)",
+  "publisher_claimed_in_embedded_notice": "Tanzil Project",
+  "source_url": "https://tanzil.net/pub/download/index.php",
+  "license_name_claimed_in_embedded_notice": "Creative Commons Attribution 3.0",
+  "license_url": "https://tanzil.net/docs/Text_License",
+  "source_version": "Simple 1.1 (as stated in embedded notice)",
+  "edition": "Simple",
+  "language": "ar",
+  "acquired_at": "2026-12-10",
+  "acquisition_time_precision": "date_only; exact download timestamp and original download URL were not supplied",
+  "artifact_filename": "quran-simple.txt",
+  "artifact_size_bytes": 1353105,
+  "sha256": "c8c2ea9e004cf3f4b7afc5ba00de859556f4ed09bd9cf5d1bc79e877406ef678",
+  "attribution": "Tanzil Quran Text (Simple, Version 1.1); Copyright (C) 2007-2026 Tanzil Project; License: Creative Commons Attribution 3.0. Preserve the complete embedded notice and required source link.",
+  "terms_evidence": "The uploaded artifact contains a Tanzil copyright/license comment block. Project source policy records Tanzil's published verbatim-copy conditions. The upload's origin from the official download endpoint has not been independently authenticated.",
+  "reviewed_by": "Automated structural verifier; human source/provenance review pending",
+  "rights_decision": "restricted_exact_use",
+  "provenance_status": "unverified_user_upload",
+  "scholarly_review_status": "pending",
+  "transformed": false,
+  "production_import": false,
+  "notes": [
+    "This file is Simple edition, not Uthmani edition.",
+    "SHA-256 is computed over the exact uploaded bytes.",
+    "No text normalization, correction, or transformation was performed.",
+    "Do not treat this manifest as proof that the file was downloaded from Tanzil; obtain original download details or independently re-download and compare bytes.",
+    "Do not import to production until source provenance, rights, and scholarly review gates are complete.",
+    "Official Tanzil page cross-check found a copyright-year discrepancy between the standard Text License notice (2007-2021) and uploaded file notice (2007-2026); this requires clarification/byte comparison.",
+    "Official Tanzil page cross-check found a copyright-year discrepancy between the standard Text License notice (2007-2021) and uploaded file notice (2007-2026); this requires clarification/byte comparison."
+  ],
+  "official_terms_crosscheck": {
+    "download_page_version": "1.1, released February 2021",
+    "download_page_terms": "verbatim copying/distribution permitted; text changes prohibited; app/site use requires clear Tanzil attribution and link",
+    "text_license_notice_copyright_years": "2007-2021",
+    "download_page_footer_copyright_years": "2007-2026",
+    "uploaded_artifact_notice_copyright_years": "2007-2026",
+    "assessment": "The uploaded notice year range matches the download page footer but differs from the standard notice shown on the Text License page. Preserve original bytes and seek Tanzil clarification or verify against a fresh official download before accepting provenance."
+  }
+}
