@@ -26,8 +26,8 @@ SURAH_AYAH_COUNTS = [
 QURAN_REQUIRED = ("surah", "surah_number", "ayah", "topic", "text", "reference", "source_url", "text_type")
 HADITH_REQUIRED = ("topic", "book", "number", "text", "reference", "source_url", "text_type")
 ALLOWED_TEXT_TYPES = {"verbatim_translation", "translation", "paraphrase", "summary", "excerpt_or_paraphrase", "commentary"}
-QURAN_REF = re.compile(r"^Qur['’]an\\s+(\\d{1,3}):(\\d{1,3})$")
-HADITH_REF = re.compile(r"^(.+?)\\s+(\\d+)$")
+QURAN_REF = re.compile(r"^Qur['’]an\s+(\d{1,3}):(\d{1,3})$")
+HADITH_REF = re.compile(r"^(.+?)\s+(\d+)$")
 
 
 def _load(path: Path, label: str, errors: list, warnings: list):
@@ -162,7 +162,7 @@ def main(argv=None):
         for key, value in report["summary"].items():
             print(f"- {key}: {value}")
         for title, items in (("ERRORS", report["errors"]), ("WARNINGS", report["warnings"])):
-            print(f"\\n{title} ({len(items)})")
+            print(f"\n{title} ({len(items)})")
             for item in items:
                 print(f"- {item}")
     return 1 if report["errors"] else 0
