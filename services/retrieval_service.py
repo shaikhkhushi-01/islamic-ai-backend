@@ -14,7 +14,7 @@ def _concept_query(query):
 
 
 def retrieve_context(user_msg, session_id, is_follow_up=False):
-    """Use semantic fallback whenever direct retrieval lacks substantive evidence."""
+    """Return substantive knowledge context plus its original source metadata."""
     result = search_database(
         user_msg,
         session_id,
@@ -24,6 +24,7 @@ def retrieve_context(user_msg, session_id, is_follow_up=False):
     context = result.get("text") or ""
     related = result.get("related") or []
     topic = result.get("topic")
+    references = list(result.get("references") or [])
 
     from services.context_service import has_enough_context
     if not has_enough_context(context):
@@ -38,12 +39,20 @@ def retrieve_context(user_msg, session_id, is_follow_up=False):
             for item in matches:
                 label = item.get("topic") or "Knowledge base"
                 parts.append(f"Topic: {label}\n{item.get('text', '')}")
-                if item.get("reference"):
-                    parts.append(f"Reference: {item['reference']}")
+                reference = item.get("reference")
+                if reference:
+                    parts.append(f"Reference: {reference}")
+                    references.append({"label": str(reference), "type": "knowledge"})
             fallback_context = "\n\n".join(parts)
             if has_enough_context(fallback_context):
                 context = fallback_context
                 related = []
                 topic = matches[0].get("topic") or topic
 
-    return {"context": context, "related": related, "topic": topic}
+    return {
+        "context": context,
+        "related": related,
+        "topic": topic,
+        "references": references,
+        "reference_text": result.get("reference") or "",
+    }

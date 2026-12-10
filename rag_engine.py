@@ -1,4 +1,9 @@
-from database import DB_PATH, get_connection
+import database
+
+# Preserve the patchable DB_PATH symbol used by legacy tests while following
+# runtime DATABASE_PATH changes made by the application.
+DB_PATH = database.DB_PATH
+_INITIAL_DB_PATH = DB_PATH
 from services.text_matching import normalize_text, relevance_score, tokenize
 
 
@@ -65,7 +70,7 @@ def calculate_score(query, text):
 def build_index():
     # Use the shared database adapter; direct sqlite3.connect bypasses
     # DATABASE_URL and reads an empty ephemeral SQLite file on hosted Postgres.
-    conn = get_connection(DB_PATH)
+    conn = database.get_connection(DB_PATH if DB_PATH != _INITIAL_DB_PATH else database.DB_PATH)
     try:
         cursor = conn.cursor()
         try:
@@ -93,6 +98,13 @@ def build_index():
                 """
             )
             rows = [(*row, "") for row in cursor.fetchall()]
+    except Exception as exc:
+        message = str(exc).lower()
+        if "no such table: knowledge" in message or (
+            "knowledge" in message and "does not exist" in message
+        ):
+            return None, []
+        raise
     finally:
         conn.close()
 

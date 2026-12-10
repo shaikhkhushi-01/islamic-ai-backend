@@ -129,7 +129,7 @@ def test_authenticated_chat_returns_quran_citation_metadata(monkeypatch, tmp_pat
         assert response.status_code == 200, response.text
         body = response.json()
         assert "Indeed, Allah is with the patient." in body["reply"]
-        assert body["source"] == "Local Quran excerpt dataset"
+        assert body["source"] == "Qur'an and Hadith datasets"
         assert body["references"]
         citation = body["references"][0]
         assert citation["label"] == "Qur'an 2:153"
