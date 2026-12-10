@@ -27,6 +27,15 @@
     "SHA-256 is computed over the exact uploaded bytes.",
     "No text normalization, correction, or transformation was performed.",
     "Do not treat this manifest as proof that the file was downloaded from Tanzil; obtain original download details or independently re-download and compare bytes.",
-    "Do not import to production until source provenance, rights, and scholarly review gates are complete."
-  ]
+    "Do not import to production until source provenance, rights, and scholarly review gates are complete.",
+    "Official Tanzil page cross-check found a copyright-year discrepancy between the standard Text License notice (2007-2021) and uploaded file notice (2007-2026); this requires clarification/byte comparison."
+  ],
+  "official_terms_crosscheck": {
+    "download_page_version": "1.1, released February 2021",
+    "download_page_terms": "verbatim copying/distribution permitted; text changes prohibited; app/site use requires clear Tanzil attribution and link",
+    "text_license_notice_copyright_years": "2007-2021",
+    "download_page_footer_copyright_years": "2007-2026",
+    "uploaded_artifact_notice_copyright_years": "2007-2026",
+    "assessment": "The uploaded notice year range matches the download page footer but differs from the standard notice shown on the Text License page. Preserve original bytes and seek Tanzil clarification or verify against a fresh official download before accepting provenance."
+  }
 }
