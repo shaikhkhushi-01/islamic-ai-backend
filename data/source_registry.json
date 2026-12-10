@@ -81,9 +81,25 @@
       "source_type": "hadith_translation_and_explanation",
       "publisher": "HadeethEnc.com",
       "source_url": "https://hadeethenc.com/",
-      "rights_status": "permission_required",
-      "verification_status": "official_terms_capture_pending",
-      "ingestion_gate": "Promising candidate. Before import, capture current official Terms and Policies directly from HadeethEnc, the exact downloadable language/version, required embedded version notice, no-modification rules, attribution, update/notification obligations and advertising restrictions. Until archived and reviewed, do not ingest."
+      "rights_status": "conditional_republication_permitted",
+      "verification_status": "official_terms_reviewed_specific_version_not_captured",
+      "ingestion_gate": "Official HadeethEnc home page terms reviewed: re-publication is permitted only without modification/addition/deletion; clearly refer to publisher/source; mention version number; retain transcript information; notify source of translation notes; update to latest issued version; no inappropriate ads. The exact version number for candidate hadith 4560 was not visible in the reviewed page. Do not ingest/publish its translation until version/transcript metadata are captured and the remaining obligations are operationally supported.",
+      "allowed_uses": [
+        "download_and_republish_translations_only_if_all_published_terms_are_met"
+      ],
+      "prohibited_or_unconfirmed_uses": [
+        "modification_addition_or_deletion",
+        "republishing_without_publisher_and_source_attribution",
+        "republishing_without_version_number",
+        "removing_transcript_information",
+        "failing_to_notify_publisher_of_translation_notes",
+        "failing_to_update_to_latest_publisher_version",
+        "inappropriate_advertising_adjacent_to_hadith_content"
+      ],
+      "required_attribution": "Clearly name HadeethEnc.com and publisher; include the exact translation version number and preserve transcript information in the document.",
+      "reviewer": "Repository source-policy review against official HadeethEnc pages; human rights review pending",
+      "reviewed_at": "2026-12-10",
+      "evidence_note": "Official home page links language-specific downloadable Excel/PDF corpora and states seven republishing conditions. Individual entry 4560 labels the narration Authentic/Agreed upon and references Sahih Muslim 1907; the page does not expose a translation version number in the inspected text. See docs/PHASE_2_8_HADITH_REVIEW_PROTOCOL.md."
     },
     {
       "source_id": "quran-tanzil-simple-1.1",
