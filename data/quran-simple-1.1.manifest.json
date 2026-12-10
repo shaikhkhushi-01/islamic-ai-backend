@@ -28,6 +28,7 @@
     "No text normalization, correction, or transformation was performed.",
     "Do not treat this manifest as proof that the file was downloaded from Tanzil; obtain original download details or independently re-download and compare bytes.",
     "Do not import to production until source provenance, rights, and scholarly review gates are complete.",
+    "Official Tanzil page cross-check found a copyright-year discrepancy between the standard Text License notice (2007-2021) and uploaded file notice (2007-2026); this requires clarification/byte comparison.",
     "Official Tanzil page cross-check found a copyright-year discrepancy between the standard Text License notice (2007-2021) and uploaded file notice (2007-2026); this requires clarification/byte comparison."
   ],
   "official_terms_crosscheck": {
