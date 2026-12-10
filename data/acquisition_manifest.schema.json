@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Islamic Corpus Acquisition Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_id",
+    "source_url",
+    "source_version",
+    "language",
+    "acquired_at",
+    "sha256",
+    "attribution",
+    "terms_evidence",
+    "reviewed_by",
+    "rights_decision"
+  ],
+  "properties": {
+    "snapshot_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri"
+    },
+    "source_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "language": {
+      "type": "string",
+      "minLength": 2
+    },
+    "acquired_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "attribution": {
+      "type": "string",
+      "minLength": 1
+    },
+    "terms_evidence": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewed_by": {
+      "type": "string",
+      "minLength": 1
+    },
+    "rights_decision": {
+      "enum": [
+        "approved",
+        "restricted_exact_use"
+      ]
+    },
+    "written_permission_reference": {
+      "type": "string"
+    },
+    "transformed": {
+      "type": "boolean",
+      "default": false
+    }
+  }
+}
