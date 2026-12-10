@@ -84,6 +84,35 @@
       "rights_status": "permission_required",
       "verification_status": "official_terms_capture_pending",
       "ingestion_gate": "Promising candidate. Before import, capture current official Terms and Policies directly from HadeethEnc, the exact downloadable language/version, required embedded version notice, no-modification rules, attribution, update/notification obligations and advertising restrictions. Until archived and reviewed, do not ingest."
+    },
+    {
+      "source_id": "quran-tanzil-simple-1.1",
+      "source_name": "Tanzil Quran Text (Simple, Version 1.1)",
+      "source_type": "quran_arabic_primary_text",
+      "publisher": "Tanzil Project (as stated in uploaded artifact notice)",
+      "edition": "Simple",
+      "version": "1.1 (as stated in uploaded artifact notice)",
+      "language": "ar",
+      "source_url": "https://tanzil.net/pub/download/index.php",
+      "license_name": "Creative Commons Attribution 3.0 (as stated in uploaded artifact notice; additional Tanzil conditions apply)",
+      "license_url": "https://tanzil.net/docs/Text_License",
+      "rights_status": "restricted",
+      "allowed_uses": [
+        "verbatim_copy_only_after_provenance_and_terms_confirmation",
+        "display_with_complete_required_attribution_and_source_link_only_after_rights_review"
+      ],
+      "prohibited_or_unconfirmed_uses": [
+        "altering_source_text",
+        "normalizing_or_overwriting_source_text",
+        "production_import_before_provenance_and_scholarly_review",
+        "redistribution_without_required_notice"
+      ],
+      "required_attribution": "Tanzil Quran Text (Simple, Version 1.1); preserve the complete embedded copyright/license notice and link to https://tanzil.net/.",
+      "verification_status": "user_upload_structurally_verified_provenance_unverified",
+      "ingestion_gate": "Uploaded file passes structural checks, but its origin from the official Tanzil endpoint is not independently authenticated. Obtain exact official download URL/time or re-download and compare SHA-256. Human scholarly review and rights confirmation remain mandatory before publication or production import.",
+      "reviewer": "Automated structural verification; human source/provenance review pending",
+      "reviewed_at": "2026-12-10",
+      "evidence_note": "The uploaded file's embedded comment block states Tanzil Quran Text (Simple, Version 1.1), Copyright (C) 2007-2026 Tanzil Project, and Creative Commons Attribution 3.0. Embedded notice alone does not prove provenance."
     }
   ]
 }
