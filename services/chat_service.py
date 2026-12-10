@@ -103,6 +103,16 @@ def _dedupe_references(references):
     return unique
 
 
+def _source_label(topic, quran_results, hadith_results, context):
+    if quran_results and not hadith_results:
+        return "Local Quran excerpt dataset"
+    if hadith_results and not quran_results:
+        return "Local Hadith summary dataset"
+    if quran_results and hadith_results:
+        return "Qur'an and Hadith datasets"
+    return context[:150] if context else (topic or "Retrieved Islamic knowledge")
+
+
 def process_chat(user_msg, current_user):
     user_msg = rewrite_query(user_msg)
     user_id = current_user["id"]
@@ -201,7 +211,7 @@ def process_chat(user_msg, current_user):
             "related_topics": related,
             "references": _dedupe_references(references),
             "confidence": "Source retrieved; explanation generation unavailable",
-            "source": topic or "Retrieved Islamic sources",
+            "source": _source_label(topic, quran_results, hadith_results, context),
         }
 
     if not isinstance(reply, str) or not reply.strip() or not validate_response(reply):
@@ -232,11 +242,5 @@ def process_chat(user_msg, current_user):
         "references": references,
         "reference": reference_text or (references[0] if len(references) == 1 else ""),
         "confidence": confidence,
-        "source": (
-            "Local Quran excerpt dataset" if quran_results and not hadith_results
-            else "Local Hadith summary dataset" if hadith_results and not quran_results
-            else "Qur'an and Hadith datasets" if quran_results and hadith_results
-            else context[:150] if context
-            else topic or "Retrieved Islamic knowledge"
-        ),
+        "source": _source_label(topic, quran_results, hadith_results, context),
     }
