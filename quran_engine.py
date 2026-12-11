@@ -31,8 +31,17 @@ def search_quran(query, limit=5):
         return []
 
     focused = _focused_query(query)
+    query_lower = query.lower()
+    prayer_query = any(
+        term in query_lower for term in ("pray", "prayer", "salah", "salat", "namaz")
+    )
+    # The current excerpt corpus includes unrelated records whose summaries
+    # happen to mention prayer. Keep Salah answers within explicitly tagged
+    # prayer records until a broader, reviewed topical index exists.
     results = []
     for verse in quran:
+        if prayer_query and str(verse.get("topic", "")).lower() != "prayer":
+            continue
         candidate = " ".join(
             str(verse.get(key, ""))
             for key in ("topic", "surah", "surah_number", "ayah", "reference", "text")
