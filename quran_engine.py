@@ -17,11 +17,11 @@ def _focused_query(query):
     """Remove conversational noise for well-known Qur'an topic searches."""
     value = (query or "").lower()
     if any(term in value for term in ("fast", "fasting", "ramadan", "ramazan", "roza", "sawm")):
-        return "fasting taqwa"
+        return "fasting"
     if any(term in value for term in ("pray", "prayer", "salah", "salat", "namaz")):
-        return "prayer salah worship"
+        return "prayer"
     if any(term in value for term in ("charity", "donate", "donation", "sadaqah", "zakat")):
-        return "charity zakat sadaqah"
+        return "charity"
     return query
 
 
