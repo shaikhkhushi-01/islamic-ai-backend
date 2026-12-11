@@ -35,6 +35,17 @@ def _topic_matches(item, concept):
 
 def retrieve_context(user_msg, session_id, is_follow_up=False):
     """Return substantive context with references scoped to the selected topic."""
+    # Fail closed before touching the knowledge base: this query requires a
+    # reviewed Hadith source, not semantically adjacent material.
+    if _is_intentions_hadith_query(user_msg):
+        return {
+            "context": "",
+            "related": [],
+            "topic": None,
+            "references": [],
+            "reference_text": "",
+        }
+
     result = search_database(
         user_msg,
         session_id,
@@ -48,18 +59,6 @@ def retrieve_context(user_msg, session_id, is_follow_up=False):
 
     from services.context_service import has_enough_context
     if not has_enough_context(context):
-        # A known Hadith-intentions query must not be answered from a vaguely
-        # similar knowledge-base topic. Until a reviewed Hadith record exists,
-        # abstain rather than attach unrelated charity/prayer material.
-        if _is_intentions_hadith_query(user_msg):
-            return {
-                "context": "",
-                "related": [],
-                "topic": None,
-                "references": [],
-                "reference_text": "",
-            }
-
         concept_query = _concept_query(user_msg)
         if concept_query:
             concept = next(
