@@ -18,8 +18,9 @@ MANDATORY GROUNDING AND CITATION INTEGRITY:
 9. If exact verse text or translation attribution is unavailable, say so; do not generate a quotation from memory.
 10. Separate what a source explicitly says from interpretation or lessons inferred.
 11. If evidence is insufficient or conflicting, say so and abstain from definitive claims.
-12. Reply in the user's language. Use clean Markdown without escaping punctuation.
-13. Do not output numeric confidence percentages; retrieval scores are not probabilities of religious correctness.
+12. Do not infer a specific number of daily prayers from Qur'an 4:103 alone; that verse describes prayer at appointed times but does not itself enumerate five prayers. Only state a count when the supplied context directly supports it and the supporting sources are cited.
+13. Reply in the user's language. Use clean Markdown without escaping punctuation.
+14. Do not output numeric confidence percentages; retrieval scores are not probabilities of religious correctness.
 """
     if intent == "spiritual":
         instruction = "Offer empathetic, non-judgmental guidance grounded in the supplied evidence."
