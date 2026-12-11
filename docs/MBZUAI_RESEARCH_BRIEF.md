@@ -119,6 +119,21 @@ No accuracy, faithfulness, citation precision, hallucination-rate, latency or mu
 
 These are selected functional demonstrations, not a random sample, independent scholarly review, or a general accuracy estimate. Production deployment health and live model-provider availability must be verified separately.
 
+
+### Post-release live smoke test — 2026-12-11
+
+The user manually exercised the deployed frontend after release commit `4703f52f44ea77f88ec6923c52857f89dbd64af8`. These are observed outputs from three prompts, not an independent accuracy evaluation:
+
+| Prompt | Observed behavior | Assessment |
+|---|---|---|
+| “What does the Quran say about Salah?” | Returned paraphrases for Qur'an 4:103, 20:14, 29:45 and 2:45. It no longer claimed that Qur'an 4:103 itself enumerates five daily prayers. However, the footer still appended Sahih al-Bukhari 349 and Sahih Muslim 162a without explaining their relevance to the Quran-only answer. | **Partial pass:** answer-level overclaim corrected; citation-footer/source relevance remains a defect. |
+| “Why is fasting prescribed in Islam?” | Explained fasting with Qur'an 2:183 and included Qur'an 2:184–185 and Sahih al-Bukhari 38 in the footer. | **Functional pass with review caveat:** the user-observed answer is broadly on-topic, but source-to-claim support and exact Hadith relevance have not been independently adjudicated. |
+| “Explain the Hadith about intentions.” | Abstained, stating that the reviewed project sources could not verify the Hadith; footer showed “Insufficient reviewed evidence” and “No matching reviewed Hadith record,” with no unrelated citations. | **Pass for this negative test:** the system abstained rather than guessing wording, collection number or attribution. |
+
+**Release verification:** Render reported deployment `dep-dcdspgd6e07s73a8r930` for commit `4703f52f44ea77f88ec6923c52857f89dbd64af8` as `live`. The user-observed frontend smoke tests above were performed against the deployed release; this is not a complete end-to-end test suite.
+
+**Remaining issue:** Quran-only Salah answers should not carry unexplained Hadith references. Citation footers need to be scoped to the actual answer claims and source types, not merely to records retrieved during the request. The “Retrieval present — source accuracy not independently verified” label is appropriately cautious and must not be presented as a correctness score.
+
 ## Responsible-use and scholarly boundaries
 
 - Present the assistant as an **educational information tool**, not a mufti, scholar or fatwa system.
