@@ -3,9 +3,29 @@ from unittest.mock import patch
 
 from services import retrieval_service
 import quran_engine
+from services import chat_service
 
 
 class TopicScopedRetrievalTests(unittest.TestCase):
+    @patch("services.chat_service._save_chat_history")
+    @patch("services.chat_service.search_hadith")
+    @patch("services.chat_service.search_quran")
+    @patch("services.chat_service.retrieve_context")
+    @patch("services.chat_service.handle_greeting", return_value=None)
+    @patch("services.chat_service.rewrite_query", side_effect=lambda value: value)
+    def test_intentions_hadith_abstains_without_any_retrieval_or_footer_refs(
+        self, _rewrite, _greeting, retrieve, search_quran, search_hadith, _save
+    ):
+        result = chat_service.process_chat(
+            "Explain the Hadith about intentions", {"id": "test-user"}
+        )
+        retrieve.assert_not_called()
+        search_quran.assert_not_called()
+        search_hadith.assert_not_called()
+        self.assertEqual(result["references"], [])
+        self.assertEqual(result["reference"], "")
+        self.assertIn("won't guess", result["reply"])
+
     @patch("services.retrieval_service.search_database")
     @patch("services.retrieval_service.semantic_search")
     @patch("services.context_service.has_enough_context", return_value=False)
