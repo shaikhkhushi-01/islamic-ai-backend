@@ -1,6 +1,5 @@
 import database
 from ai_engine import detect_emotion
-from services.ranking_service import rank_results
 from services.text_matching import tokenize
 from services.memory_service import (
     save_memory,
@@ -10,7 +9,7 @@ from services.memory_service import (
 
 
 def find_best_match(user_msg, topics):
-    """Match normalized topic tokens, never raw substrings."""
+    """Match a topic only when its normalized topic tokens occur in the query."""
     query_tokens = set(tokenize(user_msg))
     candidates = []
     for topic in topics:
@@ -47,8 +46,6 @@ def search_database(user_msg, session_id, allow_memory_fallback=False):
             )
             rows = cursor.fetchall()
         except Exception as exc:
-            # Scripture retrieval can still answer when an isolated or newly
-            # provisioned database has not yet created the knowledge table.
             message = str(exc).lower()
             if "no such table: knowledge" in message or (
                 "knowledge" in message and "does not exist" in message
@@ -65,22 +62,11 @@ def search_database(user_msg, session_id, allow_memory_fallback=False):
                 "reference": "", "references": [],
             }
 
-        results = [
-            {
-                "topic": topic,
-                "content": content,
-                "detailed": detailed,
-                "detailed_content": detailed,
-                "reference": reference,
-            }
-            for topic, content, detailed, reference in rows
-        ]
-        ranked_results = rank_results(user_msg, results)
+        # Do not select the "closest" topic when no topic is actually present in
+        # the query. Fuzzy body ranking previously allowed unrelated topics (for
+        # example charity) to answer a Hadith-about-intentions question.
         topics = [row[0] for row in rows]
         best_topic = find_best_match(user_msg, topics)
-
-        if not best_topic and ranked_results:
-            best_topic = ranked_results[0].get("topic")
 
         if best_topic:
             for topic, content, detailed, reference in rows:
