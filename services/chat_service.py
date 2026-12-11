@@ -203,7 +203,9 @@ def process_chat(user_msg, current_user):
         context_parts.append(scripture_context)
         references.extend(scripture_refs)
 
-    # Keep Quran-only requests scoped to Quran evidence; do not attach generic\n    # Hadith topic matches unless the user explicitly asks about Hadith too.\n    hadith_results = [] if _is_quran_only_query(user_msg) else (search_hadith(user_msg) or [])
+    # Keep Quran-only requests scoped to Quran evidence; do not attach generic
+    # Hadith topic matches unless the user explicitly asks about Hadith too.
+    hadith_results = [] if _is_quran_only_query(user_msg) else (search_hadith(user_msg) or [])
     if hadith_results:
         scripture_context, scripture_refs = _scripture_payload(
             hadith_results, "hadith"
