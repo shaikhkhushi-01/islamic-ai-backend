@@ -1,8 +1,11 @@
 import unittest
 from unittest.mock import patch
 
+import hadith_engine
+import quran_engine
 from services.text_matching import normalize_text, tokenize, relevance_score
 from services.retrieval_service import retrieve_context
+from services.search_service import find_best_match
 from rag_engine import split_into_chunks, calculate_score
 
 
@@ -26,6 +29,27 @@ class TextMatchingTests(unittest.TestCase):
 
     def test_calculate_score_rejects_zero_overlap(self):
         self.assertEqual(calculate_score("fasting", "hijab depression"), 0)
+
+    def test_unknown_topic_does_not_fall_back_to_unrelated_topic(self):
+        self.assertIsNone(
+            find_best_match("Explain the Hadith about intentions", ["charity", "prayer", "fasting"])
+        )
+
+
+class ScriptureRetrievalTests(unittest.TestCase):
+    def test_long_fasting_question_retrieves_taqwa_verse(self):
+        results = quran_engine.search_quran(
+            "Explain the purpose of fasting in Islam using Quran references. "
+            "Include surah and ayah numbers, and do not invent quotations."
+        )
+        self.assertTrue(results)
+        self.assertTrue(any(item.get("reference") == "Qur'an 2:183" for item in results))
+
+    def test_intentions_query_does_not_return_unrelated_hadith(self):
+        results = hadith_engine.search_hadith(
+            "Explain the Hadith about intentions. Give its collection and reference number."
+        )
+        self.assertEqual(results, [])
 
 
 class ChunkingTests(unittest.TestCase):
