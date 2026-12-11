@@ -113,6 +113,20 @@ def _source_label(topic, quran_results, hadith_results, context):
     return context[:150] if context else (topic or "Retrieved Islamic knowledge")
 
 
+def _is_quran_only_query(question):
+    """Identify requests explicitly scoped to Quranic evidence, not Hadith."""
+    value = (question or "").lower()
+    asks_quran = any(
+        term in value
+        for term in ("quran", "qur'an", "qur’an", "qur an", "verse", "verses", "ayah", "ayat")
+    )
+    asks_hadith = any(
+        term in value
+        for term in ("hadith", "hadeeth", "narration", "prophetic report")
+    )
+    return asks_quran and not asks_hadith
+
+
 def _is_intentions_hadith_query(question):
     value = (question or "").lower()
     asks_hadith = any(term in value for term in ("hadith", "hadeeth", "narration", "prophetic report"))
@@ -189,7 +203,7 @@ def process_chat(user_msg, current_user):
         context_parts.append(scripture_context)
         references.extend(scripture_refs)
 
-    hadith_results = search_hadith(user_msg) or []
+    # Keep Quran-only requests scoped to Quran evidence; do not attach generic\n    # Hadith topic matches unless the user explicitly asks about Hadith too.\n    hadith_results = [] if _is_quran_only_query(user_msg) else (search_hadith(user_msg) or [])
     if hadith_results:
         scripture_context, scripture_refs = _scripture_payload(
             hadith_results, "hadith"
