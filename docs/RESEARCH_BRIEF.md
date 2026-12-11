@@ -1,4 +1,4 @@
-# MBZUAI Research Brief: Evidence-Grounded Islamic Question Answering
+# Research Brief: Evidence-Grounded Islamic Question Answering
 
 ## Project title
 

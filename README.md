@@ -9,8 +9,8 @@
 | Live application | https://islamic-ai-frontend.vercel.app/ |
 | Backend health endpoint | https://islamic-ai-backend-b4z6.onrender.com/health |
 | API documentation | https://islamic-ai-backend-b4z6.onrender.com/docs |
-| Research brief | [docs/MBZUAI_RESEARCH_BRIEF.md](docs/MBZUAI_RESEARCH_BRIEF.md) |
-| Evaluation protocol | [docs/MBZUAI_EVALUATION_PROTOCOL.md](docs/MBZUAI_EVALUATION_PROTOCOL.md) |
+| Research brief | [docs/RESEARCH_BRIEF.md](docs/RESEARCH_BRIEF.md) |
+| Evaluation protocol | [docs/EVALUATION_PROTOCOL.md](docs/EVALUATION_PROTOCOL.md) |
 
 > **Project status — working prototype, not a validated research system.** The application is deployed and has automated regression tests. Its current retrieval baseline is lexical/fuzzy rather than embedding-based. The scripture corpus is small and curated; answers and source matches have not undergone independent, systematic scholarly adjudication. No benchmark accuracy or state-of-the-art claim is made.
 
@@ -227,8 +227,8 @@ For reproducible research, also record the Python version, dependency lock/snaps
 - [API reference](docs/API.md) — HTTP routes and request/response contracts.
 - [Developer guide](docs/DEVELOPMENT.md) — local development and contribution workflow.
 - [Quality and limitations](docs/QUALITY_AND_LIMITATIONS.md) — security, known constraints, and quality considerations.
-- [MBZUAI research brief](docs/MBZUAI_RESEARCH_BRIEF.md) — research motivation, questions, method, and roadmap.
-- [Evaluation protocol](docs/MBZUAI_EVALUATION_PROTOCOL.md) — proposed reproducible evaluation process.
+- [Research brief](docs/RESEARCH_BRIEF.md) — research motivation, questions, method, and roadmap.
+- [Evaluation protocol](docs/EVALUATION_PROTOCOL.md) — proposed reproducible evaluation process.
 
 ## 9. Responsible use, provenance, and limitations
 
