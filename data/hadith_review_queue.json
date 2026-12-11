@@ -1,0 +1,51 @@
+[
+  {
+    "review_id": "hadith-human-001",
+    "candidate_source_id": "hadeethenc-translated-prophetic-hadiths",
+    "source_name": "Encyclopedia of Translated Prophetic Hadiths (HadeethEnc)",
+    "source_entry_id": "4560",
+    "source_url": "https://hadeethenc.com/en/browse/hadith/4560",
+    "language": "en",
+    "publisher": "HadeethEnc.com",
+    "title_as_published": "Verily, the reward of deeds depends on the intentions, and each person will be rewarded according to what he intended",
+    "narrator_as_published": "Umar ibn al-Khattab",
+    "publisher_grade_as_published": "Authentic / Agreed upon",
+    "primary_collection_cross_references": [
+      {
+        "collection": "Sahih al-Bukhari",
+        "number": "1",
+        "url": "https://sunnah.com/bukhari:1",
+        "checked": "page displays Umar ibn al-Khattab and Arabic matn"
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": "1907a",
+        "url": "https://sunnah.com/muslim:1907a",
+        "checked": "current Sunnah.com numbering variant; displays Umar ibn al-Khattab and Arabic matn"
+      },
+      {
+        "collection": "Sahih Muslim",
+        "number": "1907b",
+        "url": "https://sunnah.com/muslim:1907b",
+        "checked": "alternate chain/report variant; do not conflate with 1907a"
+      }
+    ],
+    "translation_version": "not_captured",
+    "transcript_metadata": "not_captured",
+    "rights_gate": "blocked_until_version_and_transcript_captured",
+    "automated_source_check": "Directly inspected HadeethEnc 4560, Sunnah.com Bukhari 1, and Sunnah.com Muslim 1907a. Basic narrator and matn theme align; publisher grade is a source claim only. Detailed isnad/matn scholarly review remains open.",
+    "human_review_status": "awaiting_human_review",
+    "reviewers": [],
+    "verdict": null,
+    "open_questions": [
+      "Verify narrator attribution and source identity",
+      "Compare Arabic matn and collection text directly",
+      "Confirm exact translation edition/version",
+      "Confirm transcript metadata and all publisher republication obligations",
+      "Assess whether English translation preserves Arabic meaning without additions",
+      "Resolve publisher's generic Sahih Muslim 1907 reference against Sunnah.com's current 1907a/1907b variants; do not collapse distinct routes/chains into one locator."
+    ],
+    "do_not_publish": true,
+    "do_not_import_to_production": true
+  }
+]
