@@ -113,6 +113,13 @@ def _source_label(topic, quran_results, hadith_results, context):
     return context[:150] if context else (topic or "Retrieved Islamic knowledge")
 
 
+def _is_intentions_hadith_query(question):
+    value = (question or "").lower()
+    asks_hadith = any(term in value for term in ("hadith", "hadeeth", "narration", "prophetic report"))
+    asks_intention = any(term in value for term in ("intention", "intentions", "niyyah", "niyah"))
+    return asks_hadith and asks_intention
+
+
 def process_chat(user_msg, current_user):
     user_msg = rewrite_query(user_msg)
     user_id = current_user["id"]
@@ -129,6 +136,27 @@ def process_chat(user_msg, current_user):
         }
 
     logger.info("Question: %s", user_msg)
+
+    # No reviewed intentions-Hadith record is currently available. Return a
+    # clean abstention before any knowledge/Quran/Hadith retrieval can attach
+    # unrelated references to either the answer or its footer.
+    if _is_intentions_hadith_query(user_msg):
+        reply = (
+            "I can't verify the Hadith about intentions from the reviewed "
+            "sources currently available in this project. I won't guess its "
+            "wording, collection number, or attribution. Please consult a "
+            "qualified source or scholar for the exact reference."
+        )
+        _save_chat_history(user_id, user_msg, reply, "abstention")
+        return {
+            "reply": reply,
+            "related_topics": [],
+            "references": [],
+            "reference": "",
+            "confidence": "Insufficient reviewed evidence",
+            "source": "No matching reviewed Hadith record",
+        }
+
     session_id = str(user_id)
 
     follow_up_patterns = (
