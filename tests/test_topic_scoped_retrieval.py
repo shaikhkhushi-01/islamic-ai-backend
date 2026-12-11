@@ -26,6 +26,54 @@ class TopicScopedRetrievalTests(unittest.TestCase):
         self.assertEqual(result["reference"], "")
         self.assertIn("won't guess", result["reply"])
 
+
+    @patch("services.chat_service._save_chat_history")
+    @patch("services.chat_service.calculate_confidence", return_value="Retrieval present")
+    @patch("services.chat_service.ask_groq", return_value="The Qur'an prescribes prayer at appointed times.")
+    @patch("services.chat_service.has_enough_context", return_value=True)
+    @patch("services.chat_service.search_hadith")
+    @patch("services.chat_service.search_quran")
+    @patch("services.chat_service.retrieve_context")
+    @patch("services.chat_service.handle_greeting", return_value=None)
+    @patch("services.chat_service.rewrite_query", side_effect=lambda value: value)
+    def test_quran_only_question_does_not_attach_hadith_references(
+        self, _rewrite, _greeting, retrieve, search_quran, search_hadith,
+        _enough, _ask, _confidence, _save
+    ):
+        retrieve.return_value = {
+            "context": "Prayer is prescribed at appointed times.",
+            "references": [],
+            "related": [],
+            "topic": None,
+            "reference_text": "",
+        }
+        search_quran.return_value = [{
+            "reference": "Qur'an 4:103",
+            "surah": "An-Nisa",
+            "surah_number": 4,
+            "ayah": 103,
+            "text": "Prayer is prescribed at appointed times.",
+            "text_type": "paraphrase",
+            "translation_attribution": "Not recorded",
+        }]
+        search_hadith.return_value = [{
+            "reference": "Sahih al-Bukhari 349",
+            "book": "Sahih al-Bukhari",
+            "number": "349",
+            "text": "Unrelated sample Hadith summary",
+        }]
+
+        result = chat_service.process_chat(
+            "What does the Quran say about Salah?", {"id": "test-user"}
+        )
+
+        search_hadith.assert_not_called()
+        self.assertEqual(
+            [item["label"] for item in result["references"]],
+            ["Qur'an 4:103"],
+        )
+        self.assertTrue(all(item["type"] == "quran" for item in result["references"]))
+
     @patch("services.retrieval_service.search_database")
     @patch("services.retrieval_service.semantic_search")
     @patch("services.context_service.has_enough_context", return_value=False)
